@@ -1,0 +1,50 @@
+param([switch]$Portable)
+. "$PSScriptRoot/common.ps1"
+$env:SIMPL_PLUGIN_PATH = ''
+$env:QT_PLUGIN_PATH = ''
+$env:QT_QPA_PLATFORM_PLUGIN_PATH = ''
+$env:QT_QPA_PLATFORM = 'windows'
+if ($Portable) {
+    $app = Join-Path $Root ("relocated-" + [guid]::NewGuid().ToString('N'))
+    Expand-Archive -LiteralPath "$Out/DREAM3D-Cu-Research-Edition-Win64.zip" -DestinationPath $app
+    foreach ($line in Get-Content "$app/SHA256SUMS") {
+        $hash,$file = $line -split '  ',2
+        if ((Get-FileHash "$app/$file").Hash -ne $hash) { throw "Invalid package entry: $file" }
+    }
+    $env:Path = "$env:SystemRoot/System32;$env:SystemRoot"
+} else {
+    $app = $Bin
+    $env:Path = "$Qt/bin;$Root/b-qwt/lib;$Sdk/hdf/bin;$Sdk/zlib/bin;$env:Path"
+    $env:QT_PLUGIN_PATH = "$Qt/plugins"
+    Invoke-Checked "$Bin/CuMathCheck.exe"
+    $names = @(Import-Csv "$PSScriptRoot/filters.csv" | ForEach-Object { $_.Class })
+    Invoke-Checked "$Bin/CuFilterCheck.exe" $names
+}
+$process = Start-Process -FilePath "$app/DREAM3D.exe" -WorkingDirectory $app -PassThru
+try {
+    for ($i=0; $i -lt 90; $i++) {
+        Start-Sleep -Seconds 1
+        $process.Refresh()
+        if ($process.HasExited) { throw "DREAM3D failed to start: $($process.ExitCode)" }
+        $modules = @($process.Modules | ForEach-Object { $_.ModuleName })
+        $missing = @($Lock.plugins | Where-Object { "$($_)Ui.guiplugin" -notin $modules })
+        if (!$missing.Count -and 'qwindows.dll' -in $modules -and $process.MainWindowHandle -ne 0) { break }
+    }
+    if ($i -ge 90) { throw "GUI/Qt initialization failed. Missing GUI modules: $missing" }
+    if ($Portable) {
+        foreach ($module in $process.Modules) {
+            if ($module.ModuleName -match '^(Qt5|qwindows|qwt|hdf5)|[.]gui(plugin)$|[.]plugin$') {
+                if (!$module.FileName.StartsWith([IO.Path]::GetFullPath($app) + '\',[StringComparison]::OrdinalIgnoreCase)) {
+                    throw "External dependency: $($module.ModuleName)"
+                }
+            }
+        }
+    }
+    Write-Host "Qt and GUI modules loaded: $($Lock.plugins)"
+} finally {
+    if (!$process.HasExited) {
+        [void]$process.CloseMainWindow()
+        if (!$process.WaitForExit(5000)) { Stop-Process -Id $process.Id }
+    }
+}
+Invoke-Checked "$Root/py/Scripts/python.exe" @("$PSScriptRoot/pipeline_test.py",$Source,"$app/PipelineRunner.exe")
