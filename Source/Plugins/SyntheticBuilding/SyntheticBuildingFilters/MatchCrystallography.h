@@ -67,6 +67,14 @@ class SyntheticBuilding_EXPORT MatchCrystallography : public AbstractFilter
     PYB11_PROPERTY(QString VolumesArrayName READ getVolumesArrayName WRITE setVolumesArrayName)
     PYB11_PROPERTY(QString FeatureEulerAnglesArrayName READ getFeatureEulerAnglesArrayName WRITE setFeatureEulerAnglesArrayName)
     PYB11_PROPERTY(QString AvgQuatsArrayName READ getAvgQuatsArrayName WRITE setAvgQuatsArrayName)
+    PYB11_PROPERTY(bool IncludeSurfaceFeatures READ getIncludeSurfaceFeatures WRITE setIncludeSurfaceFeatures)
+    PYB11_PROPERTY(bool EnableOrientationOptimization READ getEnableOrientationOptimization WRITE setEnableOrientationOptimization)
+    PYB11_PROPERTY(bool UseFixedRandomSeeds READ getUseFixedRandomSeeds WRITE setUseFixedRandomSeeds)
+    PYB11_PROPERTY(int InitialOrientationSeed READ getInitialOrientationSeed WRITE setInitialOrientationSeed)
+    PYB11_PROPERTY(int OptimizationSeed READ getOptimizationSeed WRITE setOptimizationSeed)
+    PYB11_PROPERTY(double ODFWeight READ getODFWeight WRITE setODFWeight)
+    PYB11_PROPERTY(bool WriteOptimizationReport READ getWriteOptimizationReport WRITE setWriteOptimizationReport)
+    PYB11_PROPERTY(QString OptimizationReportPath READ getOptimizationReportPath WRITE setOptimizationReportPath)
     PYB11_PROPERTY(int MaxIterations READ getMaxIterations WRITE setMaxIterations)
 public:
   SIMPL_SHARED_POINTERS(MatchCrystallography)
@@ -75,7 +83,12 @@ public:
 
   ~MatchCrystallography() override;
 
-  // Per-instance C++ configuration, not serialized as pipeline parameters.
+  // Native JSON migration and read-only information for the generated GUI.
+  void readFilterParameters(QJsonObject& obj) override;
+  QString getAlgorithmVersion() const { return "Corrected Algorithm (Cu Research Edition)"; }
+  Q_PROPERTY(QString AlgorithmVersion READ getAlgorithmVersion)
+  QString getMDFWeight() const { return QString::number(1.0 - getODFWeight(), 'g', 12); }
+  Q_PROPERTY(QString MDFWeight READ getMDFWeight)
   enum class CubicScope { InteriorIncident, Whole };
   void configureCubicRun(CubicScope scope, uint64_t initialSeed, uint64_t optimizationSeed);
 
@@ -121,7 +134,23 @@ public:
   SIMPL_FILTER_PARAMETER(QString, AvgQuatsArrayName)
   Q_PROPERTY(QString AvgQuatsArrayName READ getAvgQuatsArrayName WRITE setAvgQuatsArrayName)
 
+  SIMPL_FILTER_PARAMETER(bool, IncludeSurfaceFeatures)
+  SIMPL_FILTER_PARAMETER(bool, EnableOrientationOptimization)
+  SIMPL_FILTER_PARAMETER(bool, UseFixedRandomSeeds)
+  SIMPL_FILTER_PARAMETER(int, InitialOrientationSeed)
+  SIMPL_FILTER_PARAMETER(int, OptimizationSeed)
+  SIMPL_FILTER_PARAMETER(double, ODFWeight)
+  SIMPL_FILTER_PARAMETER(bool, WriteOptimizationReport)
+  SIMPL_FILTER_PARAMETER(QString, OptimizationReportPath)
   SIMPL_FILTER_PARAMETER(int, MaxIterations)
+  Q_PROPERTY(bool IncludeSurfaceFeatures READ getIncludeSurfaceFeatures WRITE setIncludeSurfaceFeatures)
+  Q_PROPERTY(bool EnableOrientationOptimization READ getEnableOrientationOptimization WRITE setEnableOrientationOptimization)
+  Q_PROPERTY(bool UseFixedRandomSeeds READ getUseFixedRandomSeeds WRITE setUseFixedRandomSeeds)
+  Q_PROPERTY(int InitialOrientationSeed READ getInitialOrientationSeed WRITE setInitialOrientationSeed)
+  Q_PROPERTY(int OptimizationSeed READ getOptimizationSeed WRITE setOptimizationSeed)
+  Q_PROPERTY(double ODFWeight READ getODFWeight WRITE setODFWeight)
+  Q_PROPERTY(bool WriteOptimizationReport READ getWriteOptimizationReport WRITE setWriteOptimizationReport)
+  Q_PROPERTY(QString OptimizationReportPath READ getOptimizationReportPath WRITE setOptimizationReportPath)
   Q_PROPERTY(int MaxIterations READ getMaxIterations WRITE setMaxIterations)
 
   /**
@@ -229,72 +258,11 @@ protected:
    * @param ensem Ensemble index to initialize
    */
   void initializeArrays(size_t ensem);
-
-  /**
-   * @brief determine_volumes Determines the unbiased volume for each Ensemble
-   */
-  void determine_volumes();
-
-  /**
-   * @brief determine_boundary_areas Determines the total Feature surface area
-   * for each Ensemble
-   */
-  void determine_boundary_areas();
-
-  /**
-   * @brief assign_eulers Randomly samples orientation space to assign orientations to
-   * each Feature based on the incoming statistics
-   * @param ensem Ensemble index of the current phase
-   */
-  void assign_eulers(size_t ensem);
-
-  /**
-   * @brief pick_euler Picks a random bin from the incoming orientation statistics
-   * @param random Key random value to compare for sampling
-   * @param numbins Number of possible bins to sample
-   * @return Integer value for bin index
-   */
-  int32_t pick_euler(float random, int32_t numbins);
-
-  /**
-   * @brief MC_LoopBody1 Determines the misorientation change after performing a swap
-   * @param feature Feature Id of Feature that has been swapped
-   * @param ensem Ensemble index of the current phase
-   * @param j Neighbor index for the Feature
-   * @param neighsurfarea Surface area for the Feature neighbor
-   * @param sym Crystal structure index
-   * @param q1 Quaterions for the Feature
-   * @param q2 Quaterions for the Feature neighbor
-   */
-  void MC_LoopBody1(int32_t feature, size_t ensem, size_t j, float neighsurfarea, uint32_t sym, QuatF& q1, QuatF& q2);
-
-  /**
-   * @brief MC_LoopBody2 Reinserts the swapped orientation if the swap did not improve the fit
-   * @param feature Feature Id of the Feature that has been swapped
-   * @param phase Ensemble index of the current phase
-   * @param j Neighbor index for the Feature
-   * @param neighsurfarea Surface area for the Feature neighbor
-   * @param sym Crystal structure index
-   * @param q1 Quaternions for the Feature
-   * @param q2 Quaternions for the Feature neighbor
-   */
-  void MC_LoopBody2(int32_t feature, size_t phase, size_t j, float neighsurfarea, uint32_t sym, QuatF& q1, QuatF& q2);
-
-  /**
-   * @brief matchCrystallography Swaps orientations for Features unitl convergence to
-   * the input statistics
-   * @param ensem Ensemble index of the current phase
-   */
-  void matchCrystallography(size_t ensem);
   void matchSingleCubic();
-
-  /**
-   * @brief measure_misorientations Determines the misorientations between each Feature
-   * @param ensem Ensemle index of the current phase
-   */
-  void measure_misorientations(size_t ensem);
-
 private:
+  bool m_Migrated = false;
+  QString m_InvalidParameter;
+
   // Cell Data
   DEFINE_DATAARRAY_VARIABLE(int32_t, FeatureIds)
   DEFINE_DATAARRAY_VARIABLE(float, CellEulerAngles)

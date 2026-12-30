@@ -52,7 +52,7 @@ inline Euler sample(LaueOps& ops, const Distribution& odf, Stream& rng)
 
 template<class Cancel, class Observe>
 void optimize(State& state, LaueOps& ops, const Distribution& odf, const Distribution& mdf,
-              uint64_t seed, int limit, Cancel cancel, Observe observe)
+              uint64_t seed, int limit, Cancel cancel, Observe observe,double weight=0.5)
 {
   Stream rng(seed);
   int failures = 0;
@@ -63,7 +63,7 @@ void optimize(State& state, LaueOps& ops, const Distribution& odf, const Distrib
     const bool swap = state.eligible.size()>1 && rng.index(2)!=0;
     const auto ids = selectPair(state.eligible, swap, rng);
     const Euler candidate = swap ? Euler{} : sample(ops, odf, rng);
-    const Trial trial = state.propose(ids.first, ids.second, candidate, odf.target, mdf.target);
+    const Trial trial = state.propose(ids.first, ids.second, candidate, odf.target, mdf.target, weight);
     if(trial.improves())
     {
       state.commit(trial);

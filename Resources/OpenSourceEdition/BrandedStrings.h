@@ -8,7 +8,7 @@ namespace BrandedStrings
 
   static const QString OrganizationDomain("dream3d.io");
   static const QString OrganizationName("BlueQuartz Software");
-  static const QString DistributionName("OpenSource Edition");
+  static const QString DistributionName("DREAM.3D Legacy 6.5.171 - Cu Research Edition (modified research build)");
 
   static const QString ApplicationName("DREAM3D");
 

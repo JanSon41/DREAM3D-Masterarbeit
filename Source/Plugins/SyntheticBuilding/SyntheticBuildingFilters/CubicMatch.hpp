@@ -11,7 +11,7 @@
 namespace CubicMatch
 {
 constexpr int bins = 5832;
-constexpr double lambda = 0.5;
+
 constexpr double tolerance = 1.e-12;
 constexpr double pi = 3.14159265358979323846;
 using Euler = std::array<float,3>;
@@ -141,7 +141,8 @@ struct Trial
   std::map<int,int> contacts;
   Changes odf,mdf;
   double gainO=0,gainM=0;
-  double gain() const { return lambda*gainO+(1-lambda)*gainM; }
+  double weight=0.5;
+  double gain() const { return weight==0 ? gainM : weight==1 ? gainO : weight*gainO+(1-weight)*gainM; }
   bool improves() const { return std::isfinite(gain()) && gain()>tolerance; }
 };
 
@@ -210,9 +211,9 @@ struct State
     return result;
   }
 
-  Trial propose(int x,int y,Euler candidate,const Histogram& to,const Histogram& tm) const
+  Trial propose(int x,int y,Euler candidate,const Histogram& to,const Histogram& tm,double weight=0.5) const
   {
-    Trial t;
+    Trial t; t.weight=weight;
     auto change=[&](int i,Euler e){
       const auto& g=grains.at(i);
       if((scope==Scope::InteriorIncident && g.surface) || i==0 || !g.volume) throw std::invalid_argument("Ineligible grain");
