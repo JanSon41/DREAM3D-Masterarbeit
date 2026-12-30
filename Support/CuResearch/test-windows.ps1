@@ -28,13 +28,22 @@ if ($Portable) {
     $env:QT_FORCE_STDERR_LOGGING = '1'
     Invoke-Checked "$Bin/CuFilterCheck.exe" $names
 }
-$process = Start-Process -FilePath "$app/DREAM3D.exe" -WorkingDirectory $app -PassThru
+Invoke-Checked "$Root/py/Scripts/python.exe" @("$PSScriptRoot/pipeline_test.py",$Source,"$app/PipelineRunner.exe")
+$env:QT_FORCE_STDERR_LOGGING = '1'
+$env:QT_DEBUG_PLUGINS = '1'
+$stderr = "$Root/logs/gui-$Portable.err"
+$stdout = "$Root/logs/gui-$Portable.out"
+$process = Start-Process -FilePath "$app/DREAM3D.exe" -WorkingDirectory $app -PassThru -RedirectStandardError $stderr -RedirectStandardOutput $stdout
 try {
     for ($i=0; $i -lt 90; $i++) {
         Start-Sleep -Seconds 1
-        $process.Refresh()
+        $process = Get-Process -Id $process.Id -ErrorAction Stop
         if ($process.HasExited) { throw "DREAM3D failed to start: $($process.ExitCode)" }
         $modules = @($process.Modules | ForEach-Object { $_.ModuleName })
+        if ($i -in 0,5,30,89) {
+            Write-Host "GUI pid $($process.Id) handle $($process.MainWindowHandle) title $($process.MainWindowTitle)"
+            Write-Host ($modules -join ' ')
+        }
         $missing = @($Lock.plugins | Where-Object { "$($_)Ui.guiplugin" -notin $modules })
         if (!$missing.Count -and 'qwindows.dll' -in $modules -and $process.MainWindowHandle -ne 0) { break }
     }
@@ -50,9 +59,11 @@ try {
     }
     Write-Host "Qt and GUI modules loaded: $($Lock.plugins)"
 } finally {
-    if (!$process.HasExited) {
+    if ($process -and !$process.HasExited) {
         [void]$process.CloseMainWindow()
         if (!$process.WaitForExit(5000)) { Stop-Process -Id $process.Id }
     }
+    foreach ($file in $stderr,$stdout) {
+        if (Test-Path $file) { Get-Content $file -Tail 100 }
+    }
 }
-Invoke-Checked "$Root/py/Scripts/python.exe" @("$PSScriptRoot/pipeline_test.py",$Source,"$app/PipelineRunner.exe")
