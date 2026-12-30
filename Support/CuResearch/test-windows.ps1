@@ -17,7 +17,15 @@ if ($Portable) {
     $env:Path = "$Qt/bin;$Root/b-qwt/lib;$Sdk/hdf/bin;$Sdk/haru/bin;$Sdk/zlib/bin;$env:Path"
     $env:QT_PLUGIN_PATH = "$Qt/plugins"
     Invoke-Checked "$Bin/CuMathCheck.exe"
-    $names = @(Import-Csv "$PSScriptRoot/filters.csv" | ForEach-Object { $_.Class })
+    $filters = Import-Csv "$PSScriptRoot/filters.csv"
+    $names = @($filters | Where-Object Visibility -eq 'Public' | ForEach-Object { $_.Class })
+    if ($names.Count -ne 18 -or $filters.Count -ne 19) { throw 'Unexpected filter list' }
+    foreach ($row in $filters | Where-Object Visibility -eq 'Private') {
+        $objects = @(Get-ChildItem $Build -Recurse -Filter "$($row.Class).obj" -File)
+        if (!$objects.Count) { throw "Missing compiled private filter $($row.Class)" }
+        Write-Host "Compiled private filter $($row.Class)"
+    }
+    $env:QT_FORCE_STDERR_LOGGING = '1'
     Invoke-Checked "$Bin/CuFilterCheck.exe" $names
 }
 $process = Start-Process -FilePath "$app/DREAM3D.exe" -WorkingDirectory $app -PassThru

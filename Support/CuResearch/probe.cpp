@@ -1,3 +1,4 @@
+#include <iostream>
 #include <QCoreApplication>
 #include <QJsonObject>
 #include <QDebug>
@@ -28,6 +29,7 @@ int main(int argc, char** argv)
   if(!obj.value("AlgorithmVersion").toString().contains("Corrected") ||
      obj.value("MDFWeight").toString().toDouble()!=0.5 || !obj.contains("OptimizationReportPath")) return 4;
   for(int i=1;i<argc;++i)
-    if(!manager->getFactoryFromClassName(QString::fromLatin1(argv[i]))) { qCritical()<<"Missing"<<argv[i]; return 5; }
+    if(!manager->getFactoryFromClassName(QString::fromLatin1(argv[i]))) { std::cerr << "Missing public filter " << argv[i] << std::endl; return 5; }
+  std::cout << "MatchCrystallography UUID, defaults and " << argc-1 << " public filters verified" << std::endl;
   return 0;
 }
