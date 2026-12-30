@@ -46,6 +46,10 @@
     "cmake": {
       "url": "https://github.com/Kitware/CMake/releases/download/v3.31.6/cmake-3.31.6-windows-x86_64.zip",
       "sha256": "d163cd3ab4959b0a53fa8988f2ddbd2e6c501658201e6a154386bad9dbe4f836"
+    },
+    "haru": {
+      "url": "https://codeload.github.com/libharu/libharu/tar.gz/refs/tags/v2.4.4",
+      "sha256": "227ab0ae62979ad65c27a9bc36d85aa77794db3375a0a30af18acdf4d871aee6"
     }
   },
   "plugins": [

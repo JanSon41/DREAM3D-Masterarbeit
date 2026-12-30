@@ -9,7 +9,7 @@ foreach ($plugin in $Lock.plugins) {
         Copy-Item "$Bin/$plugin$suffix" $stage
     }
 }
-foreach ($pattern in "$Bin/*.dll","$Root/b-qwt/lib/qwt.dll","$Sdk/hdf/bin/*.dll","$Sdk/zlib/bin/*.dll") {
+foreach ($pattern in "$Bin/*.dll","$Root/b-qwt/lib/qwt.dll","$Sdk/hdf/bin/*.dll","$Sdk/haru/bin/hpdf.dll","$Sdk/zlib/bin/*.dll") {
     $items = @(Get-ChildItem -Path $pattern -File)
     if (!$items.Count) { throw "Missing runtime: $pattern" }
     Copy-Item -LiteralPath $items.FullName -Destination $stage -Force
@@ -30,7 +30,7 @@ New-CuDirectory "$stage/Resources"
 if (Test-Path "$Bin/Resources") { Copy-Item "$Bin/Resources/*" "$stage/Resources" -Recurse }
 Copy-Item "$Source/Resources/ThirdParty" "$stage/Resources/ThirdPartyNotices" -Recurse
 Copy-Item "$Source/DREAM3DLicense.txt" $stage
-foreach ($name in 'qtbase','qtsvg','hdf','zlib','qwt','eigen','SIMPL','SIMPLView','CMP') {
+foreach ($name in 'qtbase','qtsvg','hdf','haru','zlib','qwt','eigen','SIMPL','SIMPLView','CMP') {
     $dest = "$stage/Licenses/$name"
     New-CuDirectory $dest
     Get-ChildItem "$Root/src/$name" -File | Where-Object Name -Match '^(COPYING|LICENSE|COPYRIGHT|README)' | Copy-Item -Destination $dest

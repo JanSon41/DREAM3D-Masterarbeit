@@ -6,6 +6,9 @@ function Install-CuCmakeProject([string]$Name,[string[]]$Options) {
     Invoke-Checked cmake @('--build',$dir,'--config','Release','--target','INSTALL','--parallel','2')
 }
 Install-CuCmakeProject zlib @('-DZLIB_BUILD_EXAMPLES=OFF')
+Install-CuCmakeProject haru @('-DLIBHPDF_EXAMPLES=OFF','-DCMAKE_DISABLE_FIND_PACKAGE_PNG=ON',"-DZLIB_ROOT=$Sdk/zlib","-DCMAKE_PREFIX_PATH=$Sdk/zlib")
+Require-Path "$Sdk/haru/lib/hpdf.lib"
+Require-Path "$Sdk/haru/bin/hpdf.dll"
 Install-CuCmakeProject eigen @('-DEIGEN_BUILD_DOC=OFF')
 Install-CuCmakeProject hdf @('-DHDF5_BUILD_CPP_LIB=ON','-DHDF5_BUILD_HL_LIB=ON','-DHDF5_BUILD_TOOLS=OFF','-DHDF5_BUILD_EXAMPLES=OFF','-DHDF5_ENABLE_SZIP_SUPPORT=OFF','-DHDF5_ENABLE_Z_LIB_SUPPORT=ON',"-DZLIB_ROOT=$Sdk/zlib","-DCMAKE_PREFIX_PATH=$Sdk/zlib",'-DDEFAULT_API_VERSION=v110','-DHDF_PACKAGE_NAMESPACE=hdf5::')
 # Qt is built from fixed open-source revisions, in a private prefix.

@@ -14,7 +14,7 @@ $flags = '/O2 /DNDEBUG /DNOMINMAX /DH5_USE_110_API /DHDF5_VERSION_LIB_LOWER_BOUN
 $options = @('-S',$snapshot,'-B',$Build) + $Gen + @(
     '-DCMAKE_CONFIGURATION_TYPES=Release',"-DCMAKE_PROJECT_INCLUDE:FILEPATH=$($snapshot.Replace('\','/'))/Support/CuResearch/probe.cmake","-DCMAKE_CXX_FLAGS_RELEASE=$flags",
     "-DCMP_SOURCE_DIR=$Root/src/CMP","-DSIMPLProj_SOURCE_DIR=$Root/src/SIMPL","-DSIMPLViewProj_SOURCE_DIR=$Root/src/SIMPLView",
-    "-DDREAM3D_DATA_DIR=$Root/src/DREAM3D_Data","-DCMAKE_PREFIX_PATH=$Qt;$Sdk/hdf;$Sdk/eigen;$Sdk/zlib",
+    "-DDREAM3D_DATA_DIR=$Root/src/DREAM3D_Data","-DCMAKE_PREFIX_PATH=$Qt;$Sdk/hdf;$Sdk/eigen;$Sdk/zlib;$Sdk/haru","-DCMP_HARU_ENABLE_COPY_INSTALL=OFF",
     "-DQt5_DIR=$Qt/lib/cmake/Qt5","-DHDF5_DIR=$($hdfConfig.DirectoryName)","-DHDF5_INSTALL=$Sdk/hdf",
     "-DEIGEN_INSTALL=$Sdk/eigen","-DEigen3_DIR=$Sdk/eigen/share/eigen3/cmake",
     "-DQWT_INCLUDE_DIR=$Root/src/qwt/src","-DQWT_LIBRARY_RELEASE=$Root/b-qwt/lib/qwt.lib",

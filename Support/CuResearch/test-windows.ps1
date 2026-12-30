@@ -14,7 +14,7 @@ if ($Portable) {
     $env:Path = "$env:SystemRoot/System32;$env:SystemRoot"
 } else {
     $app = $Bin
-    $env:Path = "$Qt/bin;$Root/b-qwt/lib;$Sdk/hdf/bin;$Sdk/zlib/bin;$env:Path"
+    $env:Path = "$Qt/bin;$Root/b-qwt/lib;$Sdk/hdf/bin;$Sdk/haru/bin;$Sdk/zlib/bin;$env:Path"
     $env:QT_PLUGIN_PATH = "$Qt/plugins"
     Invoke-Checked "$Bin/CuMathCheck.exe"
     $names = @(Import-Csv "$PSScriptRoot/filters.csv" | ForEach-Object { $_.Class })
@@ -33,7 +33,7 @@ try {
     if ($i -ge 90) { throw "GUI/Qt initialization failed. Missing GUI modules: $missing" }
     if ($Portable) {
         foreach ($module in $process.Modules) {
-            if ($module.ModuleName -match '^(Qt5|qwindows|qwt|hdf5)|[.]gui(plugin)$|[.]plugin$') {
+            if ($module.ModuleName -match '^(Qt5|qwindows|qwt|hpdf|hdf5)|[.]gui(plugin)$|[.]plugin$') {
                 if (!$module.FileName.StartsWith([IO.Path]::GetFullPath($app) + '\',[StringComparison]::OrdinalIgnoreCase)) {
                     throw "External dependency: $($module.ModuleName)"
                 }
