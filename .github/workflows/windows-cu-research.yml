@@ -1,0 +1,71 @@
+name: Cu Research Windows x64
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cu-windows-manual
+  cancel-in-progress: false
+jobs:
+  release-x64:
+    if: github.repository == 'JanSon41/DREAM3D-Masterarbeit' && github.ref == 'refs/heads/build/windows-cu-research' && github.event.repository.private == false
+    runs-on: windows-2022
+    timeout-minutes: 330
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout selected revision
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare isolated working directory
+        run: |
+          "CU_ROOT=$env:RUNNER_TEMP\cu5" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - name: Python for synthetic tests
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - name: Cache verified source archives and CMake
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: ${{ runner.temp }}/cu5/downloads
+          key: cu5-x64-${{ hashFiles('Support/CuResearch/dependencies.json') }}
+      - name: Verify source and dependencies, locate MSVC
+        run: ./Support/CuResearch/run.ps1 bootstrap
+      - name: Compile SDK
+        run: ./Support/CuResearch/run.ps1 sdk
+      - name: Configure CMake
+        run: ./Support/CuResearch/run.ps1 configure
+      - name: Libraries
+        run: ./Support/CuResearch/run.ps1 Libraries
+      - name: Server plugins
+        run: ./Support/CuResearch/run.ps1 Server
+      - name: GUI plugins
+        run: ./Support/CuResearch/run.ps1 Gui
+      - name: PipelineRunner, DREAM3D and checks
+        run: ./Support/CuResearch/run.ps1 Applications
+      - name: Synthetic tests and GUI
+        run: ./Support/CuResearch/run.ps1 test
+      - name: Assemble portable distribution with SHA256
+        run: ./Support/CuResearch/run.ps1 package
+      - name: Relocate and retest without SDK on PATH
+        run: ./Support/CuResearch/run.ps1 portable
+      - name: Upload tested ZIP
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: Cu-Research-Win64
+          path: ${{ runner.temp }}/cu5/out/DREAM3D-Cu-Research-Edition-Win64.zip*
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+      - name: Upload build transcripts
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: Cu-build-logs
+          path: ${{ runner.temp }}/cu5-logs/*.log
+          if-no-files-found: warn
+          retention-days: 3
