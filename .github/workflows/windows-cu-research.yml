@@ -26,7 +26,8 @@ jobs:
       - name: Checkout selected revision
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
-          fetch-depth: 0
+          fetch-depth: 64
+          fetch-tags: false
           persist-credentials: false
       - name: Prepare isolated working directory
         run: |
@@ -44,6 +45,7 @@ jobs:
           path: ${{ runner.temp }}/cu5/downloads
           key: cu5-x64-${{ hashFiles('Support/CuResearch/dependencies.json') }}
       - name: Verify source and dependencies, locate MSVC
+        timeout-minutes: 25
         run: ./Support/CuResearch/run.ps1 bootstrap
       - name: Compile SDK
         run: ./Support/CuResearch/run.ps1 sdk

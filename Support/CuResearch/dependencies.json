@@ -31,7 +31,8 @@
       "sha256": "8586084f71f9bde545ee7fa6d00288b264a2b7ac3607b974e54d13e7162c1c72"
     },
     "qwt": {
-      "url": "https://deb.debian.org/debian/pool/main/q/qwt/qwt_6.1.4.orig.tar.bz2",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/universe/q/qwt/qwt_6.1.4.orig.tar.bz2",
+      "fallback": "https://deb.debian.org/debian/pool/main/q/qwt/qwt_6.1.4.orig.tar.bz2",
       "sha256": "71d04977b36852b9db7330bb9058299addfd934aff82ad4c83a4bd3cf086f233"
     },
     "hdf": {
