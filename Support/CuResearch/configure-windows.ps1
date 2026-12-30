@@ -23,4 +23,6 @@ $options = @('-S',$snapshot,'-B',$Build) + $Gen + @(
     '-DSIMPL_USE_DISCOUNT=OFF','-DSIMPL_USE_QtWebEngine=OFF','-DSIMPL_BUILD_TESTING=OFF','-DSIMPLView_BUILD_DOCUMENTATION=OFF',
     '-DSIMPLView_BUILD_DevHelper=OFF','-DDREAM3D_ENABLE_EMMPM=OFF','-DBUILD_SHARED_LIBS=ON')
 foreach ($plugin in $Lock.plugins) { $options += "-DDREAM3D_ENABLE_$plugin=ON" }
+# CMP forwards CMAKE_MODULE_PATH into generated try_compile scripts.
+$options = @($options | ForEach-Object { $_.Replace('\','/') })
 Invoke-Checked cmake $options
