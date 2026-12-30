@@ -47,6 +47,11 @@ foreach ($name in $Lock.archives.Keys) {
     if ($name -eq 'cmake') { $dest = "$Sdk/cmake" }
     New-CuDirectory $dest
     Write-Host "Verified SHA256 for $name, extracting"
+    if ($name -eq 'qwt') {
+        Invoke-Checked python @("$PSScriptRoot/extract_qwt.py",$file,$dest)
+        Write-Host "$name verified $($spec.sha256)"
+        continue
+    }
     $info = [Diagnostics.ProcessStartInfo]::new('tar.exe')
     $info.UseShellExecute = $false
     foreach ($arg in @('-xf',$file,'--strip-components','1','-C',$dest)) { $info.ArgumentList.Add($arg) }
