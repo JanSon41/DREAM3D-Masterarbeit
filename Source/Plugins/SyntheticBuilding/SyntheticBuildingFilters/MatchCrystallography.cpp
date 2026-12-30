@@ -99,7 +99,7 @@ MatchCrystallography::MatchCrystallography()
 , m_ODFWeight(0.5)
 , m_WriteOptimizationReport(false)
 , m_OptimizationReportPath(QString())
-, m_MaxIterations(1)
+, m_MaxIterations(100000)
 {
   m_NeighborList = NeighborList<int32_t>::NullPointer();
   m_SharedSurfaceAreaList = NeighborList<float>::NullPointer();
@@ -226,6 +226,7 @@ void MatchCrystallography::readFilterParameters(QJsonObject& obj)
   m_InvalidParameter.clear();
   m_Migrated = !data.contains("IncludeSurfaceFeatures");
   if(m_Migrated) data.insert("IncludeSurfaceFeatures", 0);
+  if(m_Migrated && !data.contains("MaxIterations")) data.insert("MaxIterations", 1);
   for(QString key : {"IncludeSurfaceFeatures", "UseFixedRandomSeeds", "EnableOrientationOptimization", "WriteOptimizationReport"})
   {
     if(!data.contains(key)) continue;
@@ -253,7 +254,7 @@ void MatchCrystallography::readFilterParameters(AbstractFilterParametersReader* 
   setODFWeight(reader->readValue("ODFWeight", getODFWeight()));
   setWriteOptimizationReport(reader->readValue("WriteOptimizationReport", getWriteOptimizationReport()));
   setOptimizationReportPath(reader->readString("OptimizationReportPath", getOptimizationReportPath()));
-  setMaxIterations(reader->readValue("MaxIterations", getMaxIterations()));
+  setMaxIterations(reader->readValue("MaxIterations", m_Migrated ? 1 : getMaxIterations()));
   setInputStatsArrayPath(reader->readDataArrayPath("InputStatsArrayPath", getInputStatsArrayPath()));
   setCrystalStructuresArrayPath(reader->readDataArrayPath("CrystalStructuresArrayPath", getCrystalStructuresArrayPath()));
   setPhaseTypesArrayPath(reader->readDataArrayPath("PhaseTypesArrayPath", getPhaseTypesArrayPath()));
@@ -457,6 +458,12 @@ void MatchCrystallography::preflight()
   Q_EMIT preflightAboutToExecute();
   Q_EMIT updateFilterParameters(this);
   dataCheck();
+  if(getErrorCondition() >= 0 && m_EnableOrientationOptimization && m_MaxIterations < 10)
+  {
+    setWarningCondition(55012);
+    notifyWarningMessage(getHumanLabel(), tr("Max Iterations is %1. Below 10, the stopping rule allows no optimization proposals. "
+                                             "Only initial orientations will be generated. Set at least 10 iterations or disable optimization.").arg(m_MaxIterations), 55012);
+  }
   Q_EMIT preflightExecuted();
   setInPreflight(false);
 }
