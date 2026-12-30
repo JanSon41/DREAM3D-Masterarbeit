@@ -18,6 +18,11 @@ jobs:
       run:
         shell: pwsh
     steps:
+      - name: Record runner assignment before checkout
+        run: |
+          Write-Host "Assignment UTC $([DateTime]::UtcNow.ToString('o'))"
+          Write-Host "Runner $env:RUNNER_OS $env:RUNNER_ARCH image $env:ImageOS $env:ImageVersion"
+          Write-Host "PowerShell $($PSVersionTable.PSVersion)"
       - name: Checkout selected revision
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
