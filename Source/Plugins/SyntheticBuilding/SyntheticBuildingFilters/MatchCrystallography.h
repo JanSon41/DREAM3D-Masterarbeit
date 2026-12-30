@@ -75,6 +75,10 @@ public:
 
   ~MatchCrystallography() override;
 
+  // Per-instance C++ configuration, not serialized as pipeline parameters.
+  enum class CubicScope { InteriorIncident, Whole };
+  void configureCubicRun(CubicScope scope, uint64_t initialSeed, uint64_t optimizationSeed);
+
   // Input data from the StatsGenerator Data Container (or something equivalent)
   SIMPL_FILTER_PARAMETER(DataArrayPath, InputStatsArrayPath)
   Q_PROPERTY(DataArrayPath InputStatsArrayPath READ getInputStatsArrayPath WRITE setInputStatsArrayPath)
@@ -282,6 +286,7 @@ protected:
    * @param ensem Ensemble index of the current phase
    */
   void matchCrystallography(size_t ensem);
+  void matchSingleCubic();
 
   /**
    * @brief measure_misorientations Determines the misorientations between each Feature

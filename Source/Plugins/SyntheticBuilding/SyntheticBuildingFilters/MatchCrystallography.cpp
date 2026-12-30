@@ -34,6 +34,10 @@
 * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
 
 #include "MatchCrystallography.h"
+#include "CubicRun.hpp"
+#include <QVariant>
+
+#include <algorithm>
 
 #include "SIMPLib/Common/Constants.h"
 #include "SIMPLib/FilterParameters/AbstractFilterParametersReader.h"
@@ -361,6 +365,22 @@ void MatchCrystallography::execute()
 
   size_t totalEnsembles = m_CrystalStructuresPtr.lock()->getNumberOfTuples();
 
+  if(totalEnsembles == 2 && m_PhaseTypesPtr.lock()->getNumberOfTuples() == 2 && m_CrystalStructures[1] == Ebsd::CrystalStructure::Cubic_High &&
+     (m_PhaseTypes[1] == static_cast<PhaseType::EnumType>(PhaseType::Type::Primary) ||
+      m_PhaseTypes[1] == static_cast<PhaseType::EnumType>(PhaseType::Type::Precipitate)))
+  {
+    try
+    {
+      matchSingleCubic();
+    }
+    catch(const std::exception& e)
+    {
+      setErrorCondition(-55001);
+      notifyErrorMessage(getHumanLabel(), QString::fromUtf8(e.what()), getErrorCondition());
+    }
+    return;
+  }
+
   QString ss;
   ss = QObject::tr("Determining Volumes");
   notifyStatusMessage(getMessagePrefix(), getHumanLabel(), ss);
@@ -482,6 +502,12 @@ void MatchCrystallography::initializeArrays(size_t ensem)
     return;
   }
 
+  if(!m_ActualOdf || !m_ActualMdf)
+  {
+    setErrorCondition(-55002);
+    notifyErrorMessage(getHumanLabel(), QObject::tr("Missing ODF or MDF target"), getErrorCondition());
+    return;
+  }
   m_SimOdf = FloatArrayType::CreateArray(m_ActualOdf->getSize(), SIMPL::StringConstants::ODF);
   m_SimMdf = FloatArrayType::CreateArray(m_ActualMdf->getSize(), SIMPL::StringConstants::MisorientationBins);
   for(size_t j = 0; j < m_SimOdf->getSize(); j++)
@@ -753,14 +779,32 @@ void MatchCrystallography::matchCrystallography(size_t ensem)
   int32_t numbins = 0;
   int32_t iterations = 0, badtrycount = 0;
   float random = 0.0f;
-  size_t counter = 0;
-
-  QuatF q1;
-  QuatF q2;
   QuatF* avgQuats = reinterpret_cast<QuatF*>(m_AvgQuats);
 
-  float ea1 = 0.0f, ea2 = 0.0f, ea3 = 0.0f;
-  float g1ea1 = 0.0f, g1ea2 = 0.0f, g1ea3 = 0.0f, g2ea1 = 0.0f, g2ea2 = 0.0f, g2ea3 = 0.0f;
+  // Preserve the random start and cyclic search, but never inspect an out-of-range index.
+  auto selectFeature = [&](int32_t excluded) -> int32_t {
+    size_t index = static_cast<size_t>(rg.genrand_res53() * totalFeatures);
+    for(size_t count = 0; count < totalFeatures; ++count)
+    {
+      if(index >= totalFeatures)
+      {
+        index = 0;
+      }
+      if(index != 0 && index != static_cast<size_t>(excluded) && !m_SurfaceFeatures[index] && m_FeaturePhases[index] == static_cast<int32_t>(ensem))
+      {
+        return static_cast<int32_t>(index);
+      }
+      ++index;
+    }
+    return 0;
+  };
+
+  auto featureQuaternion = [&](size_t feature) {
+    FOrientArrayType quat(4);
+    FOrientTransformsType::eu2qu(FOrientArrayType(&m_FeatureEulerAngles[3 * feature], 3), quat);
+    return quat.toQuaternion();
+  };
+
   int32_t g1odfbin = 0, g2odfbin = 0;
   float deltaerror = 0.0f;
   float currentodferror = 0.0f, currentmdferror = 0.0f;
@@ -820,34 +864,13 @@ void MatchCrystallography::matchCrystallography(size_t ensem)
 
     if(random < 0.5) // SwapOutOrientation
     {
-      counter = 0;
-      selectedfeature1 = int32_t(rg.genrand_res53() * totalFeatures);
-      if(selectedfeature1 >= totalFeatures)
+      selectedfeature1 = selectFeature(0);
+      if(selectedfeature1 == 0)
       {
-        selectedfeature1 = selectedfeature1 - totalFeatures;
-      }
-      while((m_SurfaceFeatures[selectedfeature1] || m_FeaturePhases[selectedfeature1] != static_cast<int32_t>(ensem)) && counter < totalFeatures)
-      {
-        if(selectedfeature1 >= totalFeatures)
-        {
-          selectedfeature1 = selectedfeature1 - totalFeatures;
-        }
-        selectedfeature1++;
-        counter++;
-      }
-      if(selectedfeature1 >= totalFeatures)
-      {
-        selectedfeature1 = selectedfeature1 - totalFeatures;
-      }
-      if(counter == totalFeatures)
-      {
-        badtrycount = 10 * m_NumFeatures[ensem];
+        break;
       }
       else
       {
-        ea1 = m_FeatureEulerAngles[3 * selectedfeature1];
-        ea2 = m_FeatureEulerAngles[3 * selectedfeature1 + 1];
-        ea3 = m_FeatureEulerAngles[3 * selectedfeature1 + 2];
         FOrientArrayType rod(4, 0.0);
         FOrientTransformsType::eu2ro(FOrientArrayType(&(m_FeatureEulerAngles[3 * selectedfeature1]), 3), rod);
 
@@ -861,7 +884,7 @@ void MatchCrystallography::matchCrystallography(size_t ensem)
         g1ea = m_OrientationOps[m_CrystalStructures[ensem]]->randomizeEulerAngles(g1ea);
         FOrientArrayType quat(4, 0.0);
         FOrientTransformsType::eu2qu(g1ea, quat);
-        q1 = quat.toQuaternion();
+        QuatF candidate = quat.toQuaternion();
 
         m_OdfChange = ((m_ActualOdf->getValue(choose) - m_SimOdf->getValue(choose)) * (m_ActualOdf->getValue(choose) - m_SimOdf->getValue(choose))) -
                       ((m_ActualOdf->getValue(choose) - (m_SimOdf->getValue(choose) + (m_Volumes[selectedfeature1] / m_UnbiasedVolume[ensem]))) *
@@ -879,20 +902,17 @@ void MatchCrystallography::matchCrystallography(size_t ensem)
         for(size_t j = 0; j < size; j++)
         {
           int32_t neighbor = neighborlist[selectedfeature1][j];
-          FOrientTransformsType::eu2qu(FOrientArrayType(&(m_FeatureEulerAngles[3 * neighbor]), 3), quat);
-          q1 = quat.toQuaternion();
+          QuatF neighborQuat = featureQuaternion(neighbor);
           float neighsurfarea = neighborsurfacearealist[selectedfeature1][j];
-          MC_LoopBody1(selectedfeature1, ensem, j, neighsurfarea, m_CrystalStructures[ensem], q1, q2);
+          MC_LoopBody1(selectedfeature1, ensem, j, neighsurfarea, m_CrystalStructures[ensem], candidate, neighborQuat);
         }
 
         deltaerror = (m_OdfChange / currentodferror) + (m_MdfChange / currentmdferror);
         if(deltaerror > 0)
         {
           badtrycount = 0;
-          m_FeatureEulerAngles[3 * selectedfeature1] = g1ea1;
-          m_FeatureEulerAngles[3 * selectedfeature1 + 1] = g1ea2;
-          m_FeatureEulerAngles[3 * selectedfeature1 + 2] = g1ea3;
-          QuaternionMathF::Copy(q1, avgQuats[selectedfeature1]);
+          std::copy_n(&g1ea[0], 3, &m_FeatureEulerAngles[3 * selectedfeature1]);
+          QuaternionMathF::Copy(candidate, avgQuats[selectedfeature1]);
           m_SimOdf->setValue(choose, (m_SimOdf->getValue(choose) + (m_Volumes[selectedfeature1] / m_UnbiasedVolume[ensem])));
           m_SimOdf->setValue(g1odfbin, (m_SimOdf->getValue(g1odfbin) - (m_Volumes[selectedfeature1] / m_UnbiasedVolume[ensem])));
           size = 0;
@@ -903,11 +923,9 @@ void MatchCrystallography::matchCrystallography(size_t ensem)
           for(size_t j = 0; j < size; j++)
           {
             int neighbor = neighborlist[selectedfeature1][j];
-            FOrientArrayType quat(4);
-            FOrientTransformsType::eu2qu(FOrientArrayType(&(m_FeatureEulerAngles[3 * neighbor]), 3), quat);
-            q2 = quat.toQuaternion();
+            QuatF neighborQuat = featureQuaternion(neighbor);
             float neighsurfarea = neighborsurfacearealist[selectedfeature1][j];
-            MC_LoopBody2(selectedfeature1, ensem, j, neighsurfarea, m_CrystalStructures[ensem], q1, q2);
+            MC_LoopBody2(selectedfeature1, ensem, j, neighsurfarea, m_CrystalStructures[ensem], candidate, neighborQuat);
           }
         }
       }
@@ -918,68 +936,27 @@ void MatchCrystallography::matchCrystallography(size_t ensem)
     }
     else // SwitchOrientation
     {
-      counter = 0;
-      selectedfeature1 = int32_t(rg.genrand_res53() * totalFeatures);
-      if(selectedfeature1 >= totalFeatures)
+      selectedfeature1 = selectFeature(0);
+      if(selectedfeature1 == 0)
       {
-        selectedfeature1 = selectedfeature1 - totalFeatures;
-      }
-      while((m_SurfaceFeatures[selectedfeature1] || m_FeaturePhases[selectedfeature1] != static_cast<int32_t>(ensem)) && counter < totalFeatures)
-      {
-        selectedfeature1++;
-        counter++;
-        if(selectedfeature1 >= totalFeatures)
-        {
-          selectedfeature1 = selectedfeature1 - totalFeatures;
-        }
-      }
-      if(selectedfeature1 >= totalFeatures)
-      {
-        selectedfeature1 = selectedfeature1 - totalFeatures;
-      }
-      if(counter == totalFeatures)
-      {
-        badtrycount = 10 * m_NumFeatures[ensem];
+        break;
       }
       else
       {
-        counter = 0;
-        selectedfeature2 = int32_t(rg.genrand_res53() * totalFeatures);
-        if(selectedfeature2 >= totalFeatures)
+        selectedfeature2 = selectFeature(selectedfeature1);
+        if(selectedfeature2 == 0)
         {
-          selectedfeature2 = selectedfeature2 - totalFeatures;
-        }
-        while((m_SurfaceFeatures[selectedfeature2] || m_FeaturePhases[selectedfeature2] != static_cast<int32_t>(ensem) || selectedfeature2 == selectedfeature1) && counter < totalFeatures)
-        {
-          selectedfeature2++;
-          counter++;
-          if(selectedfeature2 >= totalFeatures)
-          {
-            selectedfeature2 = selectedfeature2 - totalFeatures;
-          }
-        }
-        if(selectedfeature2 >= totalFeatures)
-        {
-          selectedfeature2 = selectedfeature2 - totalFeatures;
-        }
-        if(counter == totalFeatures)
-        {
-          badtrycount = 10 * m_NumFeatures[ensem];
+          continue; // Only one eligible feature. A later replacement is still possible.
         }
         else
         {
-          g1ea1 = m_FeatureEulerAngles[3 * selectedfeature1];
-          g1ea2 = m_FeatureEulerAngles[3 * selectedfeature1 + 1];
-          g1ea3 = m_FeatureEulerAngles[3 * selectedfeature1 + 2];
-          g2ea1 = m_FeatureEulerAngles[3 * selectedfeature2];
-          g2ea2 = m_FeatureEulerAngles[3 * selectedfeature2 + 1];
-          g2ea3 = m_FeatureEulerAngles[3 * selectedfeature2 + 2];
-          QuaternionMathF::Copy(q1, avgQuats[selectedfeature1]);
+          // Snapshot both source orientations before evaluating the swap.
+          QuatF candidate1 = featureQuaternion(selectedfeature2);
+          QuatF candidate2 = featureQuaternion(selectedfeature1);
           FOrientArrayType rod(4);
           FOrientTransformsType::eu2ro(FOrientArrayType(&(m_FeatureEulerAngles[3 * selectedfeature1]), 3), rod);
 
           g1odfbin = m_OrientationOps[m_CrystalStructures[ensem]]->getOdfBin(rod);
-          QuaternionMathF::Copy(q1, avgQuats[selectedfeature2]);
 
           FOrientTransformsType::eu2ro(FOrientArrayType(&(m_FeatureEulerAngles[3 * selectedfeature2]), 3), rod);
           g2odfbin = m_OrientationOps[m_CrystalStructures[ensem]]->getOdfBin(rod);
@@ -997,10 +974,6 @@ void MatchCrystallography::matchCrystallography(size_t ensem)
 
           m_MdfChange = 0;
 
-          FOrientArrayType quat(4);
-          FOrientTransformsType::eu2qu(FOrientArrayType(g2ea1, g2ea2, g2ea3), quat);
-          q1 = quat.toQuaternion();
-
           size_t size = 0;
           if(!neighborlist[selectedfeature1].empty())
           {
@@ -1009,17 +982,14 @@ void MatchCrystallography::matchCrystallography(size_t ensem)
           for(size_t j = 0; j < size; j++)
           {
             int32_t neighbor = neighborlist[selectedfeature1][j];
-            FOrientTransformsType::eu2qu(FOrientArrayType(&(m_FeatureEulerAngles[3 * neighbor]), 3), quat);
-            q2 = quat.toQuaternion();
+            QuatF neighborQuat = featureQuaternion(neighbor);
             float neighsurfarea = neighborsurfacearealist[selectedfeature1][j];
             if(neighbor != static_cast<int>(selectedfeature2))
             {
-              MC_LoopBody1(selectedfeature1, ensem, j, neighsurfarea, m_CrystalStructures[ensem], q1, q2);
+              MC_LoopBody1(selectedfeature1, ensem, j, neighsurfarea, m_CrystalStructures[ensem], candidate1, neighborQuat);
             }
           }
 
-          FOrientTransformsType::eu2qu(FOrientArrayType(g1ea1, g1ea2, g1ea3), quat);
-          q1 = quat.toQuaternion();
           size = 0;
           if(!neighborlist[selectedfeature2].empty())
           {
@@ -1029,12 +999,11 @@ void MatchCrystallography::matchCrystallography(size_t ensem)
           {
             size_t neighbor = neighborlist[selectedfeature2][j];
 
-            FOrientTransformsType::eu2qu(FOrientArrayType(&(m_FeatureEulerAngles[3 * neighbor]), 3), quat);
-            q2 = quat.toQuaternion();
+            QuatF neighborQuat = featureQuaternion(neighbor);
             float neighsurfarea = neighborsurfacearealist[selectedfeature2][j];
             if(neighbor != selectedfeature1)
             {
-              MC_LoopBody1(selectedfeature2, ensem, j, neighsurfarea, m_CrystalStructures[ensem], q1, q2);
+              MC_LoopBody1(selectedfeature2, ensem, j, neighsurfarea, m_CrystalStructures[ensem], candidate2, neighborQuat);
             }
           }
 
@@ -1043,18 +1012,15 @@ void MatchCrystallography::matchCrystallography(size_t ensem)
           {
 
             badtrycount = 0;
-            m_FeatureEulerAngles[3 * selectedfeature1] = g2ea1;
-            m_FeatureEulerAngles[3 * selectedfeature1 + 1] = g2ea2;
-            m_FeatureEulerAngles[3 * selectedfeature1 + 2] = g2ea3;
-            m_FeatureEulerAngles[3 * selectedfeature2] = g1ea1;
-            m_FeatureEulerAngles[3 * selectedfeature2 + 1] = g1ea2;
-            m_FeatureEulerAngles[3 * selectedfeature2 + 2] = g1ea3;
+            for(size_t k = 0; k < 3; ++k)
+            {
+              std::swap(m_FeatureEulerAngles[3 * selectedfeature1 + k], m_FeatureEulerAngles[3 * selectedfeature2 + k]);
+            }
+            QuaternionMathF::Copy(candidate1, avgQuats[selectedfeature1]);
+            QuaternionMathF::Copy(candidate2, avgQuats[selectedfeature2]);
             m_SimOdf->setValue(g1odfbin, (m_SimOdf->getValue(g1odfbin) + (m_Volumes[selectedfeature2] / m_UnbiasedVolume[ensem]) - (m_Volumes[selectedfeature1] / m_UnbiasedVolume[ensem])));
             m_SimOdf->setValue(g2odfbin, (m_SimOdf->getValue(g2odfbin) + (m_Volumes[selectedfeature1] / m_UnbiasedVolume[ensem]) - (m_Volumes[selectedfeature2] / m_UnbiasedVolume[ensem])));
 
-            FOrientTransformsType::eu2qu(FOrientArrayType(g1ea1, g1ea2, g1ea3), quat);
-            q1 = quat.toQuaternion();
-            QuaternionMathF::Copy(q1, avgQuats[selectedfeature1]);
             size = 0;
             if(!neighborlist[selectedfeature1].empty())
             {
@@ -1063,21 +1029,14 @@ void MatchCrystallography::matchCrystallography(size_t ensem)
             for(size_t j = 0; j < size; j++)
             {
               size_t neighbor = neighborlist[selectedfeature1][j];
-              ea1 = m_FeatureEulerAngles[3 * neighbor];
-              ea2 = m_FeatureEulerAngles[3 * neighbor + 1];
-              ea3 = m_FeatureEulerAngles[3 * neighbor + 2];
-              FOrientTransformsType::eu2qu(FOrientArrayType(ea1, ea2, ea3), quat);
-              q2 = quat.toQuaternion();
+              QuatF neighborQuat = featureQuaternion(neighbor);
               float neighsurfarea = neighborsurfacearealist[selectedfeature1][j];
               if(neighbor != selectedfeature2)
               {
-                MC_LoopBody2(selectedfeature1, ensem, j, neighsurfarea, m_CrystalStructures[ensem], q1, q2);
+                MC_LoopBody2(selectedfeature1, ensem, j, neighsurfarea, m_CrystalStructures[ensem], candidate1, neighborQuat);
               }
             }
 
-            FOrientTransformsType::eu2qu(FOrientArrayType(g1ea1, g1ea2, g1ea3), quat);
-            q1 = quat.toQuaternion();
-            QuaternionMathF::Copy(q1, avgQuats[selectedfeature2]);
             size = 0;
             if(!neighborlist[selectedfeature2].empty())
             {
@@ -1086,15 +1045,11 @@ void MatchCrystallography::matchCrystallography(size_t ensem)
             for(size_t j = 0; j < size; j++)
             {
               size_t neighbor = neighborlist[selectedfeature2][j];
-              ea1 = m_FeatureEulerAngles[3 * neighbor];
-              ea2 = m_FeatureEulerAngles[3 * neighbor + 1];
-              ea3 = m_FeatureEulerAngles[3 * neighbor + 2];
-              FOrientTransformsType::eu2qu(FOrientArrayType(ea1, ea2, ea3), quat);
-              q2 = quat.toQuaternion();
+              QuatF neighborQuat = featureQuaternion(neighbor);
               float neighsurfarea = neighborsurfacearealist[selectedfeature2][j];
               if(neighbor != selectedfeature1)
               {
-                MC_LoopBody2(selectedfeature2, ensem, j, neighsurfarea, m_CrystalStructures[ensem], q1, q2);
+                MC_LoopBody2(selectedfeature2, ensem, j, neighsurfarea, m_CrystalStructures[ensem], candidate2, neighborQuat);
               }
             }
           }
@@ -1203,6 +1158,8 @@ AbstractFilter::Pointer MatchCrystallography::newFilterInstance(bool copyFilterP
   if(copyFilterParameters)
   {
     copyFilterParameterInstanceVariables(filter.get());
+    for(const char* key : {"cubicWhole", "cubicInitialSeed", "cubicOptimizationSeed"})
+      filter->setProperty(key, property(key));
   }
   return filter;
 }
@@ -1263,4 +1220,107 @@ const QString MatchCrystallography::getSubGroupName() const
 const QString MatchCrystallography::getHumanLabel() const
 {
   return "Match Crystallography";
+}
+
+void MatchCrystallography::configureCubicRun(CubicScope scope, uint64_t initialSeed, uint64_t optimizationSeed)
+{
+  setProperty("cubicWhole", scope == CubicScope::Whole);
+  setProperty("cubicInitialSeed", QVariant::fromValue<qulonglong>(initialSeed));
+  setProperty("cubicOptimizationSeed", QVariant::fromValue<qulonglong>(optimizationSeed));
+}
+
+// Single Cubic High phase plus reserved ensemble zero. Other paths retain
+// their legacy conventions and are deliberately outside this implementation.
+void MatchCrystallography::matchSingleCubic()
+{
+  using namespace CubicMatch;
+  if(m_PhaseTypesPtr.lock()->getNumberOfTuples() != 2 || m_StatsDataArray.lock()->getNumberOfTuples() != 2 ||
+     m_NumFeaturesPtr.lock()->getNumberOfTuples() != 2)
+    throw std::invalid_argument("Inconsistent cubic ensemble arrays");
+  initializeArrays(1);
+  if(getErrorCondition() < 0)
+  {
+    return;
+  }
+  if(!m_ActualOdf || !m_ActualMdf || m_ActualOdf->getSize() != bins || m_ActualMdf->getSize() != bins)
+  {
+    throw std::invalid_argument("Expected two cubic target distributions with 5832 bins");
+  }
+  auto distribution = [](FloatArrayType::Pointer a) {
+    return Distribution(Histogram(a->getPointer(0), a->getPointer(0) + bins));
+  };
+  const Distribution odf = distribution(m_ActualOdf);
+  const Distribution mdf = distribution(m_ActualMdf);
+  const size_t count = m_FeaturePhasesPtr.lock()->getNumberOfTuples();
+  const size_t cells = m_FeatureIdsPtr.lock()->getNumberOfTuples();
+  auto neighbors = m_NeighborList.lock();
+  auto areas = m_SharedSurfaceAreaList.lock();
+  if(count < 2 || count > size_t(std::numeric_limits<int>::max()) || m_SurfaceFeaturesPtr.lock()->getNumberOfTuples() != count ||
+     neighbors->getNumberOfTuples() != count || areas->getNumberOfTuples() != count)
+  {
+    throw std::invalid_argument("Inconsistent cubic feature arrays");
+  }
+  std::vector<Grain> grains(count);
+  for(size_t k = 0; k < cells; ++k)
+  {
+    const size_t i = m_FeatureIds[k];
+    if(i >= count) throw std::invalid_argument("Invalid voxel feature ID");
+    ++grains[i].volume; // voxel counts; common cell volume cancels in the ODF
+  }
+  float dx, dy, dz;
+  auto dc = getDataContainerArray()->getDataContainer(m_FeatureIdsArrayPath.getDataContainerName());
+  std::tie(dx, dy, dz) = dc->getGeometryAs<ImageGeom>()->getResolution();
+  const double cellVolume = double(dx) * dy * dz;
+  if(!(dx > 0 && dy > 0 && dz > 0 && std::isfinite(cellVolume)))
+    throw std::invalid_argument("Invalid voxel resolution");
+
+  std::map<std::pair<int,int>,double> directed;
+  auto ops = m_OrientationOps[m_CrystalStructures[1]];
+  const Scope policy = property("cubicWhole").toBool() ? Scope::Whole : Scope::InteriorIncident;
+  auto seedFor = [&](const char* name) -> uint64_t {
+    const auto value = property(name);
+    return value.isValid() ? value.toULongLong() : uint64_t(QDateTime::currentMSecsSinceEpoch());
+  };
+  {
+    Stream init(seedFor("cubicInitialSeed"));
+    for(size_t i = 1; i < count; ++i)
+    {
+      if(getCancel()) return;
+      const auto& list = (*neighbors)[i];
+      const auto& surface = (*areas)[i];
+      if(m_FeaturePhases[i] != 1 || list.size() != surface.size())
+        throw std::invalid_argument("Unexpected phase or inconsistent neighbor list");
+      for(size_t j = 0; j < list.size(); ++j)
+      {
+        if(!directed.emplace(std::make_pair(int(i), list[j]), surface[j]).second)
+          throw std::invalid_argument("Duplicate directed boundary");
+      }
+      grains[i].surface = m_SurfaceFeatures[i];
+      if(grains[i].volume > 0) grains[i].e = sample(*ops, odf, init);
+      m_Volumes[i] = static_cast<float>(grains[i].volume * cellVolume);
+    }
+  }
+  State state(std::move(grains), directed, policy);
+  optimize(state, *ops, odf, mdf, seedFor("cubicOptimizationSeed"), m_MaxIterations,
+           [&](){ return getCancel(); }, [](int, int, int, Euler, const Trial&){});
+  if(getCancel()) return;
+
+  // Materialize all outputs from the single accepted state.
+  for(int b = 0; b < bins; ++b)
+  {
+    m_SimOdf->setValue(b, static_cast<float>(state.o[b] / state.volume));
+    m_SimMdf->setValue(b, static_cast<float>(state.m[b] / state.area));
+  }
+  for(size_t i = 1; i < count; ++i)
+  {
+    const auto& e = state.grains[i].e;
+    std::copy(e.begin(), e.end(), m_FeatureEulerAngles + 3*i);
+    FOrientArrayType q(4);
+    FOrientTransformsType::eu2qu(FOrientArrayType(e[0], e[1], e[2]), q);
+    QuaternionMathF::Copy(q.toQuaternion(), reinterpret_cast<QuatF*>(m_AvgQuats)[i]);
+  }
+  for(size_t k = 0; k < cells; ++k)
+    std::copy_n(m_FeatureEulerAngles + 3*size_t(m_FeatureIds[k]), 3, m_CellEulerAngles + 3*k);
+  m_SyntheticCrystalStructures[0] = m_CrystalStructures[0];
+  m_SyntheticCrystalStructures[1] = m_CrystalStructures[1];
 }
