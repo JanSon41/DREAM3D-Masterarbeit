@@ -30,9 +30,8 @@ if ((& "$Qt/bin/qmake.exe" -query QT_VERSION) -ne '5.15.2') { throw 'Qt version 
 New-CuDirectory "$Root/b-qwt/src"
 Push-Location "$Root/b-qwt/src"
 # Qt 5.15 no longer provides the transitive QPainterPath definition Qwt 6.1.4 expects.
-$env:CL = "/MP2 /FIQtGui/QPainterPath"
 try {
-    Invoke-Checked "$Qt/bin/qmake.exe" @("$Root/src/qwt/src/src.pro")
+    Invoke-Checked "$Qt/bin/qmake.exe" @("$Root/src/qwt/src/src.pro","QMAKE_CXXFLAGS+=/FIQtGui/QPainterPath")
     Invoke-Checked nmake @('/NOLOGO','release')
 } finally { Pop-Location }
 Require-Path "$Root/b-qwt/lib/qwt.lib"
