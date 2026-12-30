@@ -1,10 +1,13 @@
 name: Cu Research Windows x64
 on:
   workflow_dispatch:
+  push:
+    branches: ['build/windows-cu-research']
+    paths: ['.github/cu-windows-build.trigger']
 permissions:
   contents: read
 concurrency:
-  group: cu-windows-manual
+  group: cu-windows-controlled
   cancel-in-progress: false
 jobs:
   release-x64:
@@ -23,6 +26,8 @@ jobs:
       - name: Prepare isolated working directory
         run: |
           "CU_ROOT=$env:RUNNER_TEMP\cu5" | Out-File -FilePath $env:GITHUB_ENV -Append
+          Get-PSDrive -PSProvider FileSystem | Select-Object Name,Used,Free
+          Get-CimInstance Win32_OperatingSystem | Select-Object TotalVisibleMemorySize,FreePhysicalMemory
       - name: Python for synthetic tests
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
@@ -53,19 +58,9 @@ jobs:
         run: ./Support/CuResearch/run.ps1 package
       - name: Relocate and retest without SDK on PATH
         run: ./Support/CuResearch/run.ps1 portable
-      - name: Upload tested ZIP
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
-        with:
-          name: Cu-Research-Win64
-          path: ${{ runner.temp }}/cu5/out/DREAM3D-Cu-Research-Edition-Win64.zip*
-          if-no-files-found: error
-          retention-days: 3
-          compression-level: 0
-      - name: Upload build transcripts
+      # No binary uploads or compiled SDK caches pending redistribution review.
+      - name: Record final resource snapshot
         if: always()
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
-        with:
-          name: Cu-build-logs
-          path: ${{ runner.temp }}/cu5-logs/*.log
-          if-no-files-found: warn
-          retention-days: 3
+        run: |
+          Get-PSDrive -PSProvider FileSystem | Select-Object Name,Used,Free
+          Get-CimInstance Win32_OperatingSystem | Select-Object TotalVisibleMemorySize,FreePhysicalMemory

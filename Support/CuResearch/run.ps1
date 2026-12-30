@@ -4,6 +4,7 @@ param([Parameter(Mandatory)][ValidateSet('bootstrap','sdk','configure','Librarie
 $logs = Join-Path (Split-Path $Root -Parent) ((Split-Path $Root -Leaf) + '-logs')
 New-CuDirectory $logs
 Start-Transcript -Path "$logs/$Step.log" -Force | Out-Null
+$timer = [Diagnostics.Stopwatch]::StartNew()
 try {
     if ($Step -in 'Libraries','Server','Gui','Applications') {
         & "$PSScriptRoot/build-windows.ps1" -Stage $Step
@@ -12,4 +13,10 @@ try {
     } else {
         & "$PSScriptRoot/$Step-windows.ps1"
     }
-} finally { Stop-Transcript | Out-Null }
+} finally {
+    $timer.Stop()
+    Write-Host "Stage $Step elapsed seconds $($timer.Elapsed.TotalSeconds)"
+    Get-PSDrive -PSProvider FileSystem | Select-Object Name,Used,Free | Format-Table
+    Get-CimInstance Win32_OperatingSystem | Select-Object TotalVisibleMemorySize,FreePhysicalMemory | Format-List
+    Stop-Transcript | Out-Null
+}
