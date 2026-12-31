@@ -44,8 +44,14 @@ try {
             Write-Host "GUI pid $($process.Id) handle $($process.MainWindowHandle) title $($process.MainWindowTitle)"
             Write-Host ($modules -join ' ')
         }
+        # Close only the modal update check owned by this test process.
+        if ($process.MainWindowTitle -eq 'Check for Updates') {
+            Write-Host 'Closing optional update dialog'
+            [void]$process.CloseMainWindow()
+            continue
+        }
         $missing = @($Lock.plugins | Where-Object { "$($_)Ui.guiplugin" -notin $modules })
-        if (!$missing.Count -and 'qwindows.dll' -in $modules -and $process.MainWindowHandle -ne 0) { break }
+        if (!$missing.Count -and 'qwindows.dll' -in $modules -and $process.MainWindowHandle -ne 0 -and $i -ge 5 -and $process.Responding) { break }
     }
     if ($i -ge 90) { throw "GUI/Qt initialization failed. Missing GUI modules: $missing" }
     if ($Portable) {
