@@ -25,6 +25,7 @@ set(_PublicFilters
   InsertPrecipitatePhases
   JumbleOrientations
   MatchCrystallography
+  InsertTransformationPhases
   PackPrimaryPhases
   StatsGeneratorFilter
   GeneratePrimaryStatsData
