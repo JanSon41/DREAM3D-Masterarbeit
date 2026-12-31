@@ -300,6 +300,12 @@ std::vector<float> StatsGeneratorUtilities::GenerateODFData(unsigned int crystal
 //
 // -----------------------------------------------------------------------------
 void StatsGeneratorUtilities::GenerateMisorientationBinData(StatsData* statsData, PhaseType::Type phaseType, unsigned int crystalStructure, std::vector<float>& odf, std::vector<float>& angles,
+                                                            std::vector<float>& axes, std::vector<float>& weights, bool computeMDF)
+{
+  GenerateMisorientationBinData(statsData, phaseType, crystalStructure, odf, angles, axes, weights, computeMDF, -1);
+}
+
+void StatsGeneratorUtilities::GenerateMisorientationBinData(StatsData* statsData, PhaseType::Type phaseType, unsigned int crystalStructure, std::vector<float>& odf, std::vector<float>& angles,
                                                             std::vector<float>& axes, std::vector<float>& weights, bool computeMDF, int seed)
 {
   using ContainerType = std::vector<float>;

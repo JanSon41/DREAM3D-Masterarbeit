@@ -324,7 +324,7 @@ void MatchCrystallography::dataCheck()
   }
   QString problem;
   if(m_OrientationMode<0 || m_OrientationMode>2) problem = "Invalid orientation mode";
-  if(m_OrientationMode && m_EnableOrientationOptimization) problem = "Disable optimization for Haar or empirical sampling";
+  else if(m_OrientationMode && m_EnableOrientationOptimization) problem = "Disable optimization for Haar or empirical sampling";
   if(m_OrientationMode==2 && !QFileInfo(m_AngleFile).isReadable()) problem = "Select a readable ODF angle file";
   if(!m_InvalidParameter.isEmpty()) problem = "Invalid pipeline parameter: " + m_InvalidParameter;
   if(!(m_ODFWeight >= 0 && m_ODFWeight <= 1)) problem = "ODF Weight must be in [0,1]";
