@@ -70,6 +70,8 @@ class SyntheticBuilding_EXPORT MatchCrystallography : public AbstractFilter
     PYB11_PROPERTY(bool IncludeSurfaceFeatures READ getIncludeSurfaceFeatures WRITE setIncludeSurfaceFeatures)
     PYB11_PROPERTY(bool EnableOrientationOptimization READ getEnableOrientationOptimization WRITE setEnableOrientationOptimization)
     PYB11_PROPERTY(bool UseFixedRandomSeeds READ getUseFixedRandomSeeds WRITE setUseFixedRandomSeeds)
+    PYB11_PROPERTY(int OrientationMode READ getOrientationMode WRITE setOrientationMode)
+    PYB11_PROPERTY(QString AngleFile READ getAngleFile WRITE setAngleFile)
     PYB11_PROPERTY(int InitialOrientationSeed READ getInitialOrientationSeed WRITE setInitialOrientationSeed)
     PYB11_PROPERTY(int OptimizationSeed READ getOptimizationSeed WRITE setOptimizationSeed)
     PYB11_PROPERTY(double ODFWeight READ getODFWeight WRITE setODFWeight)
@@ -85,7 +87,7 @@ public:
 
   // Native JSON migration and read-only information for the generated GUI.
   void readFilterParameters(QJsonObject& obj) override;
-  QString getAlgorithmVersion() const { return "Corrected Algorithm (Cu Research Edition)"; }
+  QString getAlgorithmVersion() const { return "Corrected Algorithm (Research Edition 6)"; }
   Q_PROPERTY(QString AlgorithmVersion READ getAlgorithmVersion)
   QString getMDFWeight() const { return QString::number(1.0 - getODFWeight(), 'g', 12); }
   Q_PROPERTY(QString MDFWeight READ getMDFWeight)
@@ -137,6 +139,8 @@ public:
   SIMPL_FILTER_PARAMETER(bool, IncludeSurfaceFeatures)
   SIMPL_FILTER_PARAMETER(bool, EnableOrientationOptimization)
   SIMPL_FILTER_PARAMETER(bool, UseFixedRandomSeeds)
+  SIMPL_FILTER_PARAMETER(int, OrientationMode)
+  SIMPL_FILTER_PARAMETER(QString, AngleFile)
   SIMPL_FILTER_PARAMETER(int, InitialOrientationSeed)
   SIMPL_FILTER_PARAMETER(int, OptimizationSeed)
   SIMPL_FILTER_PARAMETER(double, ODFWeight)
@@ -146,6 +150,8 @@ public:
   Q_PROPERTY(bool IncludeSurfaceFeatures READ getIncludeSurfaceFeatures WRITE setIncludeSurfaceFeatures)
   Q_PROPERTY(bool EnableOrientationOptimization READ getEnableOrientationOptimization WRITE setEnableOrientationOptimization)
   Q_PROPERTY(bool UseFixedRandomSeeds READ getUseFixedRandomSeeds WRITE setUseFixedRandomSeeds)
+  Q_PROPERTY(int OrientationMode READ getOrientationMode WRITE setOrientationMode)
+  Q_PROPERTY(QString AngleFile READ getAngleFile WRITE setAngleFile)
   Q_PROPERTY(int InitialOrientationSeed READ getInitialOrientationSeed WRITE setInitialOrientationSeed)
   Q_PROPERTY(int OptimizationSeed READ getOptimizationSeed WRITE setOptimizationSeed)
   Q_PROPERTY(double ODFWeight READ getODFWeight WRITE setODFWeight)
@@ -258,7 +264,7 @@ protected:
    * @param ensem Ensemble index to initialize
    */
   void initializeArrays(size_t ensem);
-  void matchSingleCubic();
+  void matchPopulations();
 private:
   bool m_Migrated = false;
   QString m_InvalidParameter;

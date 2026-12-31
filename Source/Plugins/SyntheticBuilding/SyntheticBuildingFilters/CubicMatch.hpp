@@ -160,7 +160,7 @@ struct State
   double volume=0,area=0;
 
   State(std::vector<Grain> input,const std::map<std::pair<int,int>,double>& directed,
-        Scope policy = Scope::InteriorIncident)
+        Scope policy = Scope::InteriorIncident, bool requireArea = true)
   :scope(policy),grains(std::move(input)),incident(grains.size())
   {
     for(size_t i=1;i<grains.size();++i)
@@ -195,7 +195,7 @@ struct State
       m[b]+=a;
       area+=a;
     }
-    if(!(volume>0 && area>0 && std::isfinite(volume) && std::isfinite(area)))
+    if(!(volume>0 && (!requireArea || area>0) && std::isfinite(volume) && std::isfinite(area)))
       throw std::invalid_argument("No valid volume or contact area for selected scope");
   }
 
@@ -247,7 +247,7 @@ struct State
       }
     }
     t.gainO=reduction(o,volume,t.odf,to);
-    t.gainM=reduction(m,area,t.mdf,tm);
+    t.gainM=area>0 ? reduction(m,area,t.mdf,tm) : 0;
     return t;
   }
 
