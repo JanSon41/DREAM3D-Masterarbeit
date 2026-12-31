@@ -880,7 +880,7 @@ void MatchCrystallography::matchCrystallography(size_t ensem)
         {
           int32_t neighbor = neighborlist[selectedfeature1][j];
           FOrientTransformsType::eu2qu(FOrientArrayType(&(m_FeatureEulerAngles[3 * neighbor]), 3), quat);
-          q1 = quat.toQuaternion();
+          q2 = quat.toQuaternion();
           float neighsurfarea = neighborsurfacearealist[selectedfeature1][j];
           MC_LoopBody1(selectedfeature1, ensem, j, neighsurfarea, m_CrystalStructures[ensem], q1, q2);
         }
@@ -889,9 +889,9 @@ void MatchCrystallography::matchCrystallography(size_t ensem)
         if(deltaerror > 0)
         {
           badtrycount = 0;
-          m_FeatureEulerAngles[3 * selectedfeature1] = g1ea1;
-          m_FeatureEulerAngles[3 * selectedfeature1 + 1] = g1ea2;
-          m_FeatureEulerAngles[3 * selectedfeature1 + 2] = g1ea3;
+          m_FeatureEulerAngles[3 * selectedfeature1] = g1ea[0];
+          m_FeatureEulerAngles[3 * selectedfeature1 + 1] = g1ea[1];
+          m_FeatureEulerAngles[3 * selectedfeature1 + 2] = g1ea[2];
           QuaternionMathF::Copy(q1, avgQuats[selectedfeature1]);
           m_SimOdf->setValue(choose, (m_SimOdf->getValue(choose) + (m_Volumes[selectedfeature1] / m_UnbiasedVolume[ensem])));
           m_SimOdf->setValue(g1odfbin, (m_SimOdf->getValue(g1odfbin) - (m_Volumes[selectedfeature1] / m_UnbiasedVolume[ensem])));
@@ -974,12 +974,10 @@ void MatchCrystallography::matchCrystallography(size_t ensem)
           g2ea1 = m_FeatureEulerAngles[3 * selectedfeature2];
           g2ea2 = m_FeatureEulerAngles[3 * selectedfeature2 + 1];
           g2ea3 = m_FeatureEulerAngles[3 * selectedfeature2 + 2];
-          QuaternionMathF::Copy(q1, avgQuats[selectedfeature1]);
           FOrientArrayType rod(4);
           FOrientTransformsType::eu2ro(FOrientArrayType(&(m_FeatureEulerAngles[3 * selectedfeature1]), 3), rod);
 
           g1odfbin = m_OrientationOps[m_CrystalStructures[ensem]]->getOdfBin(rod);
-          QuaternionMathF::Copy(q1, avgQuats[selectedfeature2]);
 
           FOrientTransformsType::eu2ro(FOrientArrayType(&(m_FeatureEulerAngles[3 * selectedfeature2]), 3), rod);
           g2odfbin = m_OrientationOps[m_CrystalStructures[ensem]]->getOdfBin(rod);
@@ -1052,7 +1050,7 @@ void MatchCrystallography::matchCrystallography(size_t ensem)
             m_SimOdf->setValue(g1odfbin, (m_SimOdf->getValue(g1odfbin) + (m_Volumes[selectedfeature2] / m_UnbiasedVolume[ensem]) - (m_Volumes[selectedfeature1] / m_UnbiasedVolume[ensem])));
             m_SimOdf->setValue(g2odfbin, (m_SimOdf->getValue(g2odfbin) + (m_Volumes[selectedfeature1] / m_UnbiasedVolume[ensem]) - (m_Volumes[selectedfeature2] / m_UnbiasedVolume[ensem])));
 
-            FOrientTransformsType::eu2qu(FOrientArrayType(g1ea1, g1ea2, g1ea3), quat);
+            FOrientTransformsType::eu2qu(FOrientArrayType(g2ea1, g2ea2, g2ea3), quat);
             q1 = quat.toQuaternion();
             QuaternionMathF::Copy(q1, avgQuats[selectedfeature1]);
             size = 0;
