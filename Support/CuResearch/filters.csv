@@ -1,0 +1,20 @@
+Class,Label,Plugin,Source,Visibility
+StatsGeneratorFilter,StatsGenerator,SyntheticBuilding,Source/Plugins/SyntheticBuilding/SyntheticBuildingFilters/StatsGeneratorFilter.cpp,Public
+InitializeSyntheticVolume,Initialize Synthetic Volume,SyntheticBuilding,Source/Plugins/SyntheticBuilding/SyntheticBuildingFilters/InitializeSyntheticVolume.cpp,Public
+EstablishShapeTypes,Establish Shape Types,SyntheticBuilding,Source/Plugins/SyntheticBuilding/SyntheticBuildingFilters/EstablishShapeTypes.cpp,Public
+PackPrimaryPhases,Pack Primary Phases,SyntheticBuilding,Source/Plugins/SyntheticBuilding/SyntheticBuildingFilters/PackPrimaryPhases.cpp,Public
+FindNeighbors,Find Feature Neighbors,Statistics,Source/Plugins/Statistics/StatisticsFilters/FindNeighbors.cpp,Public
+MatchCrystallography,Match Crystallography,SyntheticBuilding,Source/Plugins/SyntheticBuilding/SyntheticBuildingFilters/MatchCrystallography.cpp,Public
+RotateEulerRefFrame,Rotate Euler Reference Frame,OrientationAnalysis,Source/Plugins/OrientationAnalysis/OrientationAnalysisFilters/RotateEulerRefFrame.cpp,Public
+GenerateEulerColors,Generate Euler Colors,OrientationAnalysis,Source/Plugins/OrientationAnalysis/OrientationAnalysisFilters/GenerateEulerColors.cpp,Private
+GenerateIPFColors,Generate IPF Colors,OrientationAnalysis,Source/Plugins/OrientationAnalysis/OrientationAnalysisFilters/GenerateIPFColors.cpp,Public
+QuickSurfaceMesh,Quick Surface Mesh,SurfaceMeshing,Source/Plugins/SurfaceMeshing/SurfaceMeshingFilters/QuickSurfaceMesh.cpp,Public
+LaplacianSmoothing,Laplacian Smoothing,SurfaceMeshing,Source/Plugins/SurfaceMeshing/SurfaceMeshingFilters/LaplacianSmoothing.cpp,Public
+WriteStlFile,Export STL Files from Triangle Geometry,ImportExport,Source/Plugins/ImportExport/ImportExportFilters/WriteStlFile.cpp,Public
+ReadStlFile,Import STL File,ImportExport,Source/Plugins/ImportExport/ImportExportFilters/ReadStlFile.cpp,Public
+FillBadData,Fill Bad Data,Processing,Source/Plugins/Processing/ProcessingFilters/FillBadData.cpp,Public
+DataContainerReader,Read DREAM.3D Data File,SIMPL,SIMPL/Source/SIMPLib/CoreFilters/DataContainerReader.cpp,Public
+DataContainerWriter,Write DREAM.3D Data File,SIMPL,SIMPL/Source/SIMPLib/CoreFilters/DataContainerWriter.cpp,Public
+FeatureDataCSVWriter,Export Feature Data as CSV File,SIMPL,SIMPL/Source/SIMPLib/CoreFilters/FeatureDataCSVWriter.cpp,Public
+WriteASCIIData,Export ASCII Data,SIMPL,SIMPL/Source/SIMPLib/CoreFilters/WriteASCIIData.cpp,Public
+ConvertOrientations,Convert Orientation Representation,OrientationAnalysis,Source/Plugins/OrientationAnalysis/OrientationAnalysisFilters/ConvertOrientations.cpp,Public

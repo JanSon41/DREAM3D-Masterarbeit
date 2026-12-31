@@ -1,0 +1,316 @@
+{
+  "0": {
+    "FilterVersion": "1.2.0",
+    "Filter_Name": "DataContainerReader",
+    "InputFile": "",
+    "InputFileDataContainerArrayProxy": {
+      "Data Containers": [
+        {
+          "Attribute Matricies": [
+            {
+              "Data Arrays": [
+                {
+                  "Component Dimensions": [
+                    1
+                  ],
+                  "Flag": 2,
+                  "Name": "CrystalStructures",
+                  "Object Type": "DataArray<uint32_t>",
+                  "Path": "/DataContainers/StatsGeneratorDataContainer/CellEnsembleData",
+                  "Tuple Dimensions": [
+                    2
+                  ],
+                  "Version": 2
+                },
+                {
+                  "Component Dimensions": [
+                    1
+                  ],
+                  "Flag": 2,
+                  "Name": "PhaseName",
+                  "Object Type": "StringDataArray",
+                  "Path": "/DataContainers/StatsGeneratorDataContainer/CellEnsembleData",
+                  "Tuple Dimensions": [
+                    2
+                  ],
+                  "Version": 2
+                },
+                {
+                  "Component Dimensions": [
+                    1
+                  ],
+                  "Flag": 2,
+                  "Name": "PhaseTypes",
+                  "Object Type": "DataArray<uint32_t>",
+                  "Path": "/DataContainers/StatsGeneratorDataContainer/CellEnsembleData",
+                  "Tuple Dimensions": [
+                    2
+                  ],
+                  "Version": 2
+                },
+                {
+                  "Component Dimensions": [
+                    1
+                  ],
+                  "Flag": 2,
+                  "Name": "ShapeTypes",
+                  "Object Type": "DataArray<uint32_t>",
+                  "Path": "/DataContainers/StatsGeneratorDataContainer/CellEnsembleData",
+                  "Tuple Dimensions": [
+                    2
+                  ],
+                  "Version": 2
+                },
+                {
+                  "Component Dimensions": [
+                    1
+                  ],
+                  "Flag": 2,
+                  "Name": "Statistics",
+                  "Object Type": "Statistics",
+                  "Path": "/DataContainers/StatsGeneratorDataContainer/CellEnsembleData",
+                  "Tuple Dimensions": [
+                    2
+                  ],
+                  "Version": 2
+                }
+              ],
+              "Flag": 2,
+              "Name": "CellEnsembleData",
+              "Type": 11
+            }
+          ],
+          "Flag": 2,
+          "Name": "StatsGeneratorDataContainer",
+          "Type": 999
+        },
+        {
+          "Attribute Matricies": [
+            {
+              "Data Arrays": [
+                {
+                  "Component Dimensions": [
+                    1
+                  ],
+                  "Flag": 2,
+                  "Name": "FeatureIds",
+                  "Object Type": "DataArray<int32_t>",
+                  "Path": "/DataContainers/SyntheticVolumeDataContainer/CellData",
+                  "Tuple Dimensions": [
+                    48,
+                    48,
+                    48
+                  ],
+                  "Version": 2
+                },
+                {
+                  "Component Dimensions": [
+                    1
+                  ],
+                  "Flag": 2,
+                  "Name": "Phases",
+                  "Object Type": "DataArray<int32_t>",
+                  "Path": "/DataContainers/SyntheticVolumeDataContainer/CellData",
+                  "Tuple Dimensions": [
+                    48,
+                    48,
+                    48
+                  ],
+                  "Version": 2
+                }
+              ],
+              "Flag": 2,
+              "Name": "CellData",
+              "Type": 3
+            },
+            {
+              "Data Arrays": [
+                {
+                  "Component Dimensions": [
+                    1
+                  ],
+                  "Flag": 2,
+                  "Name": "NumFeatures",
+                  "Object Type": "DataArray<int32_t>",
+                  "Path": "/DataContainers/SyntheticVolumeDataContainer/CellEnsembleData",
+                  "Tuple Dimensions": [
+                    2
+                  ],
+                  "Version": 2
+                },
+                {
+                  "Component Dimensions": [
+                    1
+                  ],
+                  "Flag": 2,
+                  "Name": "PhaseName",
+                  "Object Type": "StringDataArray",
+                  "Path": "/DataContainers/SyntheticVolumeDataContainer/CellEnsembleData",
+                  "Tuple Dimensions": [
+                    2
+                  ],
+                  "Version": 2
+                }
+              ],
+              "Flag": 2,
+              "Name": "CellEnsembleData",
+              "Type": 11
+            },
+            {
+              "Data Arrays": [
+                {
+                  "Component Dimensions": [
+                    1
+                  ],
+                  "Flag": 2,
+                  "Name": "NeighborList",
+                  "Object Type": "NeighborList<T>",
+                  "Path": "/DataContainers/SyntheticVolumeDataContainer/Grain Data",
+                  "Tuple Dimensions": [
+                    16
+                  ],
+                  "Version": 2
+                },
+                {
+                  "Component Dimensions": [
+                    1
+                  ],
+                  "Flag": 2,
+                  "Name": "NumNeighbors",
+                  "Object Type": "DataArray<int32_t>",
+                  "Path": "/DataContainers/SyntheticVolumeDataContainer/Grain Data",
+                  "Tuple Dimensions": [
+                    16
+                  ],
+                  "Version": 2
+                },
+                {
+                  "Component Dimensions": [
+                    1
+                  ],
+                  "Flag": 2,
+                  "Name": "Phases",
+                  "Object Type": "DataArray<int32_t>",
+                  "Path": "/DataContainers/SyntheticVolumeDataContainer/Grain Data",
+                  "Tuple Dimensions": [
+                    16
+                  ],
+                  "Version": 2
+                },
+                {
+                  "Component Dimensions": [
+                    1
+                  ],
+                  "Flag": 2,
+                  "Name": "SharedSurfaceAreaList",
+                  "Object Type": "NeighborList<T>",
+                  "Path": "/DataContainers/SyntheticVolumeDataContainer/Grain Data",
+                  "Tuple Dimensions": [
+                    16
+                  ],
+                  "Version": 2
+                },
+                {
+                  "Component Dimensions": [
+                    1
+                  ],
+                  "Flag": 2,
+                  "Name": "SurfaceFeatures",
+                  "Object Type": "DataArray<bool>",
+                  "Path": "/DataContainers/SyntheticVolumeDataContainer/Grain Data",
+                  "Tuple Dimensions": [
+                    16
+                  ],
+                  "Version": 2
+                }
+              ],
+              "Flag": 2,
+              "Name": "Grain Data",
+              "Type": 7
+            }
+          ],
+          "Flag": 2,
+          "Name": "SyntheticVolumeDataContainer",
+          "Type": 0
+        }
+      ]
+    },
+    "OverwriteExistingDataContainers": 0
+  },
+  "1": {
+    "AlgorithmVersion": "Corrected Algorithm (Cu Research Edition)",
+    "AvgQuatsArrayName": "AvgQuats",
+    "CellEulerAnglesArrayName": "EulerAngles",
+    "CrystalStructuresArrayPath": {
+      "Attribute Matrix Name": "CellEnsembleData",
+      "Data Array Name": "CrystalStructures",
+      "Data Container Name": "StatsGeneratorDataContainer"
+    },
+    "EnableOrientationOptimization": 1,
+    "FeatureEulerAnglesArrayName": "EulerAngles",
+    "FeatureIdsArrayPath": {
+      "Attribute Matrix Name": "CellData",
+      "Data Array Name": "FeatureIds",
+      "Data Container Name": "SyntheticVolumeDataContainer"
+    },
+    "FeaturePhasesArrayPath": {
+      "Attribute Matrix Name": "Grain Data",
+      "Data Array Name": "Phases",
+      "Data Container Name": "SyntheticVolumeDataContainer"
+    },
+    "FilterVersion": "6.5.0",
+    "Filter_Name": "MatchCrystallography",
+    "IncludeSurfaceFeatures": 1,
+    "InitialOrientationSeed": 731,
+    "InputStatsArrayPath": {
+      "Attribute Matrix Name": "CellEnsembleData",
+      "Data Array Name": "Statistics",
+      "Data Container Name": "StatsGeneratorDataContainer"
+    },
+    "MDFWeight": "0.75",
+    "MaxIterations": 1000,
+    "NeighborListArrayPath": {
+      "Attribute Matrix Name": "Grain Data",
+      "Data Array Name": "NeighborList",
+      "Data Container Name": "SyntheticVolumeDataContainer"
+    },
+    "NumFeaturesArrayPath": {
+      "Attribute Matrix Name": "CellEnsembleData",
+      "Data Array Name": "NumFeatures",
+      "Data Container Name": "SyntheticVolumeDataContainer"
+    },
+    "ODFWeight": 0.25,
+    "OptimizationReportPath": "",
+    "OptimizationSeed": 11,
+    "PhaseTypesArrayPath": {
+      "Attribute Matrix Name": "CellEnsembleData",
+      "Data Array Name": "PhaseTypes",
+      "Data Container Name": "StatsGeneratorDataContainer"
+    },
+    "SharedSurfaceAreaListArrayPath": {
+      "Attribute Matrix Name": "Grain Data",
+      "Data Array Name": "SharedSurfaceAreaList",
+      "Data Container Name": "SyntheticVolumeDataContainer"
+    },
+    "SurfaceFeaturesArrayPath": {
+      "Attribute Matrix Name": "Grain Data",
+      "Data Array Name": "SurfaceFeatures",
+      "Data Container Name": "SyntheticVolumeDataContainer"
+    },
+    "UseFixedRandomSeeds": 1,
+    "VolumesArrayName": "Volumes",
+    "WriteOptimizationReport": 1
+  },
+  "2": {
+    "FilterVersion": "1.2.0",
+    "Filter_Name": "DataContainerWriter",
+    "OutputFile": "",
+    "WriteTimeSeries": 0,
+    "WriteXdmfFile": 0
+  },
+  "PipelineBuilder": {
+    "Name": "Cu Research Edition",
+    "Number_Filters": 3,
+    "Version": "1.0"
+  }
+}

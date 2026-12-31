@@ -1,0 +1,66 @@
+{
+  "sources": {
+    "SIMPL": {
+      "url": "https://github.com/BlueQuartzSoftware/SIMPL.git",
+      "commit": "f45085c830b12a4ab21533cf20e74a2fc222ad04"
+    },
+    "SIMPLView": {
+      "url": "https://github.com/BlueQuartzSoftware/SIMPLView.git",
+      "commit": "5605a68f2788e62b0bf04d74b515d33e9d63c94f"
+    },
+    "CMP": {
+      "url": "https://github.com/BlueQuartzSoftware/CMP.git",
+      "commit": "be25e1c91f91ac9fc0d861dd32990b3c87f7bf3a"
+    },
+    "DREAM3D_Data": {
+      "url": "https://github.com/dream3d/DREAM3D_Data.git",
+      "commit": "eb7e5c82852c0a501063bdc9c94ce7058c30dd0a"
+    },
+    "qtbase": {
+      "url": "https://github.com/qt/qtbase.git",
+      "commit": "40143c189b7c1bf3c2058b77d00ea5c4e3be8b28"
+    },
+    "qtsvg": {
+      "url": "https://github.com/qt/qtsvg.git",
+      "commit": "52d3788c7b0116ea3db232dccca5f1e3f1e229ac"
+    }
+  },
+  "archives": {
+    "eigen": {
+      "url": "https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.gz",
+      "sha256": "8586084f71f9bde545ee7fa6d00288b264a2b7ac3607b974e54d13e7162c1c72"
+    },
+    "qwt": {
+      "url": "https://archive.ubuntu.com/ubuntu/pool/universe/q/qwt/qwt_6.1.4.orig.tar.bz2",
+      "fallback": "https://deb.debian.org/debian/pool/main/q/qwt/qwt_6.1.4.orig.tar.bz2",
+      "sha256": "71d04977b36852b9db7330bb9058299addfd934aff82ad4c83a4bd3cf086f233"
+    },
+    "hdf": {
+      "url": "https://codeload.github.com/HDFGroup/hdf5/tar.gz/refs/tags/hdf5_1.14.5",
+      "sha256": "c83996dc79080a34e7b5244a1d5ea076abfd642ec12d7c25388e2fdd81d26350"
+    },
+    "zlib": {
+      "url": "https://codeload.github.com/madler/zlib/tar.gz/refs/tags/v1.3.1",
+      "sha256": "17e88863f3600672ab49182f217281b6fc4d3c762bde361935e436a95214d05c"
+    },
+    "cmake": {
+      "url": "https://github.com/Kitware/CMake/releases/download/v3.31.6/cmake-3.31.6-windows-x86_64.zip",
+      "sha256": "d163cd3ab4959b0a53fa8988f2ddbd2e6c501658201e6a154386bad9dbe4f836"
+    },
+    "haru": {
+      "url": "https://codeload.github.com/libharu/libharu/tar.gz/refs/tags/v2.4.4",
+      "sha256": "227ab0ae62979ad65c27a9bc36d85aa77794db3375a0a30af18acdf4d871aee6"
+    }
+  },
+  "plugins": [
+    "SyntheticBuilding",
+    "Statistics",
+    "OrientationAnalysis",
+    "SurfaceMeshing",
+    "ImportExport",
+    "Processing",
+    "Generic",
+    "Reconstruction",
+    "Sampling"
+  ]
+}
