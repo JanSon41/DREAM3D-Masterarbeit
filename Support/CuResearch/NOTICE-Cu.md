@@ -1,5 +1,5 @@
 # Private evaluation only
-Modified DREAM.3D Legacy 6.5.171, Cu Research Edition. Preserve the upstream copyright notices.
+Modified DREAM.3D Legacy 6.5.171, Research Edition. Preserve the upstream copyright notices.
 Qt 5.15.2 is used dynamically under LGPLv3. Qwt 6.1.4 is dynamically linked under
 the Qwt license. Replacement of the libraries and reverse engineering for debugging
 library modifications are permitted as required by the applicable licenses.

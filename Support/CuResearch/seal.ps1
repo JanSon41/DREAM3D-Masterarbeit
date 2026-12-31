@@ -1,5 +1,5 @@
 . "$PSScriptRoot/common.ps1"
-$zip = "$Out/DREAM3D-Cu-Research-Edition-Win64.zip"
+$zip = "$Out/DREAM3D-Research-Edition-Win64.zip"
 Require-Path $zip
 $sealed = "$Root/transfer.cms"
 Invoke-Checked openssl @('cms','-encrypt','-binary','-aes-256-gcm','-in',$zip,'-out',$sealed,'-outform','DER','-recip',"$PSScriptRoot/recipient.pem",'-keyopt','rsa_padding_mode:oaep')

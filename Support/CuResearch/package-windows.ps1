@@ -38,7 +38,7 @@ foreach ($name in 'qtbase','qtsvg','hdf','haru','zlib','qwt','eigen','SIMPL','SI
 Copy-Item "$Root/src/zlib/zlib.h" "$stage/Licenses/zlib"
 Copy-Item "$PSScriptRoot/dependencies.json" $stage
 Copy-Item "$PSScriptRoot/README.md" "$stage/BuildNotes.md"
-@("DREAM.3D Legacy 6.5.171 - Cu Research Edition (modified research build)",
+@("DREAM.3D Legacy 6.5.171 - Research Edition (modified research build)",
   "Commit $(git -C $Source rev-parse HEAD)", "MSVC $env:VCToolsVersion", "Windows SDK $env:WindowsSDKVersion",
   "Release x64", "Internal test package. Review redistribution rights before sharing.") | Set-Content "$stage/BUILD.txt"
 $notices = "$stage/Licenses"
@@ -52,6 +52,7 @@ foreach ($lib in 'qtbase','qtsvg','hdf','eigen','qwt','haru','zlib','SIMPL','SIM
         Copy-Item -LiteralPath $file.FullName -Destination $dest -Force
     }
 }
+Copy-Item "$Source/Source/Plugins/SyntheticBuilding/TransformationPhase-LICENSE.txt" $notices
 Copy-Item "$PSScriptRoot/NOTICE-Cu.md" $notices
 foreach ($plugin in $Lock.plugins) {
     $doc = "$Source/Source/Plugins/$plugin/Documentation"
@@ -65,7 +66,7 @@ $lines = foreach ($file in (Get-ChildItem $stage -File -Recurse | Sort-Object Fu
     "$((Get-FileHash $file.FullName -Algorithm SHA256).Hash)  $rel"
 }
 Set-Content "$stage/SHA256SUMS" $lines -Encoding utf8NoBOM
-$zip = "$Out/DREAM3D-Cu-Research-Edition-Win64.zip"
+$zip = "$Out/DREAM3D-Research-Edition-Win64.zip"
 $tempZip = "$stage.zip"
 [IO.Compression.ZipFile]::CreateFromDirectory($stage,$tempZip)
 Move-Item -LiteralPath $tempZip -Destination $zip -Force

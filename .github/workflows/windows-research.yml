@@ -1,8 +1,8 @@
-name: Cu Research Windows x64
+name: Research Edition Windows x64
 on:
   workflow_dispatch:
   push:
-    branches: ['build/windows-cu-research']
+    branches: ['build/windows-research']
     paths: ['.github/cu-windows-build.trigger']
 permissions:
   contents: read
@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release-x64:
-    if: github.repository == 'JanSon41/DREAM3D-Masterarbeit' && github.ref == 'refs/heads/build/windows-cu-research' && github.event.repository.private == false
+    if: github.repository == 'JanSon41/DREAM3D-Masterarbeit' && github.ref == 'refs/heads/build/windows-research' && github.event.repository.private == false
     runs-on: windows-2022
     timeout-minutes: 330
     defaults:
@@ -59,8 +59,6 @@ jobs:
         run: ./Support/CuResearch/run.ps1 Gui
       - name: PipelineRunner, DREAM3D and checks
         run: ./Support/CuResearch/run.ps1 Applications
-      - name: Synthetic tests and GUI
-        run: ./Support/CuResearch/run.ps1 test
       - name: Assemble portable distribution with SHA256
         run: ./Support/CuResearch/run.ps1 package
       - name: Seal private test build
@@ -138,6 +136,8 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 2
+      - name: Synthetic tests and GUI
+        run: ./Support/CuResearch/run.ps1 test
       - name: Relocate and retest without SDK on PATH
         run: ./Support/CuResearch/run.ps1 portable
       - name: Collect runtime evidence
@@ -149,3 +149,6 @@ jobs:
           $env:Path = "$env:SystemRoot/System32;$env:SystemRoot"
           $app = Get-ChildItem $env:CU_ROOT -Directory -Filter 'relocated Cu test *' | Select-Object -First 1
           & "$env:CU_ROOT/py/Scripts/python.exe" ./Support/CuResearch/extended.py $env:GITHUB_WORKSPACE "$($app.FullName)/PipelineRunner.exe" --exports
+      - name: Phase 6 registry, negative controls, cubic populations, plates and ANG
+        if: always() && steps.seal.outcome == 'success'
+        run: ./Support/CuResearch/phase6.ps1

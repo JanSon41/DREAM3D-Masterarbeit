@@ -36,11 +36,11 @@ function Use-CuCompiler {
     Write-Host "Compiler $env:VCToolsVersion SDK $env:WindowsSDKVersion"
 }
 function Assert-CuSource {
-    $base = '3f4f35e995c775bafcda226e4219e93efe96eb5b'
+    $base = 'd0cb6d8fc4698518e1496b22a16c7bb526e4922f'
     $headId = git -C $Source rev-parse HEAD
     if ($LASTEXITCODE -or ($env:GITHUB_SHA -and $env:GITHUB_SHA -ne $headId)) { throw 'Unexpected checkout' }
     Invoke-Checked git @('-C',$Source,'merge-base','--is-ancestor',$base,'HEAD')
-    if ((git -C $Source rev-parse "$base^{tree}") -ne '3dc26c608753e628e9f59f4ccc2f644b158f90b0') { throw 'Unexpected validated tree' }
+    if ((git -C $Source rev-parse "$base^{tree}") -ne 'abb5ead68fb3dc9d6ab1f5fa194dd485a6265b05') { throw 'Unexpected validated tree' }
     Invoke-Checked git @('-C',$Source,'diff','--exit-code','--quiet',$base,'--','Source','Resources')
     Write-Host "Source $headId"
 }
