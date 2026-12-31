@@ -1,0 +1,127 @@
+{
+  "ConvertOrientations": {
+    "FilterVersion": "6.5.126",
+    "Filter_Enabled": true,
+    "Filter_Human_Label": "Convert Orientation Representation",
+    "Filter_Name": "ConvertOrientations",
+    "Filter_Uuid": "{e5629880-98c4-5656-82b8-c9fe2b9744de}",
+    "InputOrientationArrayPath": {
+      "Data Container Name": "SyntheticVolumeDataContainer",
+      "Attribute Matrix Name": "CellData",
+      "Data Array Name": "EulerAngles"
+    },
+    "InputType": 0,
+    "OutputOrientationArrayName": "Quats",
+    "OutputType": 2
+  },
+  "FindSizes": {
+    "EquivalentDiametersArrayName": "EquivalentDiameters",
+    "FeatureAttributeMatrixName": {
+      "Data Container Name": "SyntheticVolumeDataContainer",
+      "Attribute Matrix Name": "Grain Data",
+      "Data Array Name": ""
+    },
+    "FeatureIdsArrayPath": {
+      "Data Container Name": "SyntheticVolumeDataContainer",
+      "Attribute Matrix Name": "CellData",
+      "Data Array Name": "FeatureIds"
+    },
+    "FilterVersion": "6.5.77",
+    "Filter_Enabled": true,
+    "Filter_Human_Label": "Find Feature Sizes",
+    "Filter_Name": "FindSizes",
+    "Filter_Uuid": "{656f144c-a120-5c3b-bee5-06deab438588}",
+    "NumElementsArrayName": "NumElements",
+    "SaveElementSizes": 0,
+    "VolumesArrayName": "MeasuredVolumes"
+  },
+  "FindFeatureCentroids": {
+    "CentroidsArrayPath": {
+      "Data Container Name": "SyntheticVolumeDataContainer",
+      "Attribute Matrix Name": "Grain Data",
+      "Data Array Name": "Centroids"
+    },
+    "FeatureIdsArrayPath": {
+      "Data Container Name": "SyntheticVolumeDataContainer",
+      "Attribute Matrix Name": "CellData",
+      "Data Array Name": "FeatureIds"
+    },
+    "FilterVersion": "6.4.332",
+    "Filter_Enabled": true,
+    "Filter_Human_Label": "Find Feature Centroids",
+    "Filter_Name": "FindFeatureCentroids",
+    "Filter_Uuid": "{6f8ca36f-2995-5bd3-8672-6b0b80d5b2ca}"
+  },
+  "LaplacianSmoothing": {
+    "FilterVersion": "1.0.278",
+    "Filter_Human_Label": "Laplacian Smoothing",
+    "Filter_Name": "LaplacianSmoothing",
+    "IterationSteps": 3,
+    "Lambda": 0.25,
+    "QuadPointLambda": 0.15000000596046448,
+    "SurfaceMeshFaceLabelsArrayPath": {
+      "Attribute Matrix Name": "FaceData",
+      "Data Array Name": "FaceLabels",
+      "Data Container Name": "TriangleDataContainer"
+    },
+    "SurfaceMeshNodeTypeArrayPath": {
+      "Attribute Matrix Name": "VertexData",
+      "Data Array Name": "NodeType",
+      "Data Container Name": "TriangleDataContainer"
+    },
+    "SurfacePointLambda": 0,
+    "SurfaceQuadPointLambda": 0,
+    "SurfaceTripleLineLambda": 0,
+    "TripleLineLambda": 0.20000000298023224,
+    "Filter_Enabled": true,
+    "Filter_Uuid": "{601c4885-c218-5da6-9fc7-519d85d241ad}"
+  },
+  "QuickSurfaceMesh": {
+    "FaceAttributeMatrixName": "FaceData",
+    "FaceLabelsArrayName": "FaceLabels",
+    "FeatureAttributeMatrixName": "FaceFeatureData",
+    "FeatureIdsArrayPath": {
+      "Data Container Name": "SyntheticVolumeDataContainer",
+      "Attribute Matrix Name": "CellData",
+      "Data Array Name": "FeatureIds"
+    },
+    "FilterVersion": "6.5.77",
+    "Filter_Enabled": true,
+    "Filter_Human_Label": "Quick Surface Mesh",
+    "Filter_Name": "QuickSurfaceMesh",
+    "Filter_Uuid": "{07b49e30-3900-5c34-862a-f1fb48bad568}",
+    "NodeTypesArrayName": "NodeType",
+    "SelectedDataArrayPaths": [],
+    "SurfaceDataContainerName": "TriangleDataContainer",
+    "VertexAttributeMatrixName": "VertexData"
+  },
+  "FeatureDataCSVWriter": {
+    "CellFeatureAttributeMatrixPath": {
+      "Data Container Name": "SyntheticVolumeDataContainer",
+      "Attribute Matrix Name": "Grain Data",
+      "Data Array Name": ""
+    },
+    "DelimiterChoiceInt": 0,
+    "FeatureDataFile": "features.csv",
+    "FilterVersion": "1.2.724",
+    "Filter_Enabled": true,
+    "Filter_Human_Label": "Export Feature Data as CSV File",
+    "Filter_Name": "FeatureDataCSVWriter",
+    "Filter_Uuid": "{737b8d5a-8622-50f9-9a8a-bfdb57608891}",
+    "WriteNeighborListData": 0,
+    "WriteNumFeaturesLine": 1
+  },
+  "WriteStlFile": {
+    "Filter_Name": "WriteStlFile",
+    "Filter_Human_Label": "Export STL Files from Triangle Geometry",
+    "Filter_Uuid": "{b9134758-d5e5-59dd-9907-28d23e0e0143}",
+    "Filter_Enabled": true,
+    "OutputStlDirectory": "stl",
+    "OutputStlPrefix": "Cu_",
+    "SurfaceMeshFaceLabelsArrayPath": {
+      "Attribute Matrix Name": "FaceData",
+      "Data Array Name": "FaceLabels",
+      "Data Container Name": "TriangleDataContainer"
+    }
+  }
+}

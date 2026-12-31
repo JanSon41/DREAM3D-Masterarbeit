@@ -5,7 +5,7 @@ $env:QT_PLUGIN_PATH = ''
 $env:QT_QPA_PLATFORM_PLUGIN_PATH = ''
 $env:QT_QPA_PLATFORM = 'windows'
 if ($Portable) {
-    $app = Join-Path $Root ("relocated-" + [guid]::NewGuid().ToString('N'))
+    $app = Join-Path $Root ("relocated Cu test " + [guid]::NewGuid().ToString('N'))
     Expand-Archive -LiteralPath "$Out/DREAM3D-Cu-Research-Edition-Win64.zip" -DestinationPath $app
     foreach ($line in Get-Content "$app/SHA256SUMS") {
         $hash,$file = $line -split '  ',2

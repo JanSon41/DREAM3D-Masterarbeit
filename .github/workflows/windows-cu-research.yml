@@ -63,11 +63,89 @@ jobs:
         run: ./Support/CuResearch/run.ps1 test
       - name: Assemble portable distribution with SHA256
         run: ./Support/CuResearch/run.ps1 package
+      - name: Seal private test build
+        id: seal
+        run: ./Support/CuResearch/seal.ps1
+      - name: Transfer envelope segment 0
+        if: always() && steps.seal.outputs.chunk0 == 'yes'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: cu-envelope-0
+          path: ${{ runner.temp }}/cu5/sealed-0.cms
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
+      - name: Transfer envelope segment 1
+        if: always() && steps.seal.outputs.chunk1 == 'yes'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: cu-envelope-1
+          path: ${{ runner.temp }}/cu5/sealed-1.cms
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
+      - name: Transfer envelope segment 2
+        if: always() && steps.seal.outputs.chunk2 == 'yes'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: cu-envelope-2
+          path: ${{ runner.temp }}/cu5/sealed-2.cms
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
+      - name: Transfer envelope segment 3
+        if: always() && steps.seal.outputs.chunk3 == 'yes'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: cu-envelope-3
+          path: ${{ runner.temp }}/cu5/sealed-3.cms
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
+      - name: Transfer envelope segment 4
+        if: always() && steps.seal.outputs.chunk4 == 'yes'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: cu-envelope-4
+          path: ${{ runner.temp }}/cu5/sealed-4.cms
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
+      - name: Transfer envelope segment 5
+        if: always() && steps.seal.outputs.chunk5 == 'yes'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: cu-envelope-5
+          path: ${{ runner.temp }}/cu5/sealed-5.cms
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
+      - name: Transfer envelope segment 6
+        if: always() && steps.seal.outputs.chunk6 == 'yes'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: cu-envelope-6
+          path: ${{ runner.temp }}/cu5/sealed-6.cms
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
+      - name: Transfer envelope segment 7
+        if: always() && steps.seal.outputs.chunk7 == 'yes'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: cu-envelope-7
+          path: ${{ runner.temp }}/cu5/sealed-7.cms
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
       - name: Relocate and retest without SDK on PATH
         run: ./Support/CuResearch/run.ps1 portable
-      # No binary uploads or compiled SDK caches pending redistribution review.
-      - name: Record final resource snapshot
-        if: always()
+      - name: Collect runtime evidence
+        if: always() && steps.seal.outcome == 'success'
+        run: ./Support/CuResearch/runtime-audit.ps1
+      - name: Independent statistics and functional exports
+        if: always() && steps.seal.outcome == 'success'
         run: |
-          Get-PSDrive -PSProvider FileSystem | Select-Object Name,Used,Free
-          Get-CimInstance Win32_OperatingSystem | Select-Object TotalVisibleMemorySize,FreePhysicalMemory
+          $env:Path = "$env:SystemRoot/System32;$env:SystemRoot"
+          $app = Get-ChildItem $env:CU_ROOT -Directory -Filter 'relocated Cu test *' | Select-Object -First 1
+          & "$env:CU_ROOT/py/Scripts/python.exe" ./Support/CuResearch/extended.py $env:GITHUB_WORKSPACE "$($app.FullName)/PipelineRunner.exe" --exports

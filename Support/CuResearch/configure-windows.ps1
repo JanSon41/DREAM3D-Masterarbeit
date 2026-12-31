@@ -25,4 +25,12 @@ $options = @('-S',$snapshot,'-B',$Build) + $Gen + @(
 foreach ($plugin in $Lock.plugins) { $options += "-DDREAM3D_ENABLE_$plugin=ON" }
 # CMP forwards CMAKE_MODULE_PATH into generated try_compile scripts.
 $options = @($options | ForEach-Object { $_.Replace('\','/') })
+if ($env:GITHUB_ACTIONS -eq 'true') {
+    Invoke-Checked cmake $options
+    Get-ChildItem $Build -Filter *.vcxproj -Recurse | Where-Object BaseName -in 'DREAM3D','PipelineRunner','SIMPLib','SVWidgetsLib' | ForEach-Object {
+        $mode = @(Select-String -Path $_.FullName -Pattern '<RuntimeLibrary>[^<]+' -AllMatches | ForEach-Object { $_.Matches.Value })
+        Write-Host "Before CRT $($_.Name) $mode"
+    }
+}
+$options += @("-DCMAKE_CXX_FLAGS_RELEASE=$flags /MD",'-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL')
 Invoke-Checked cmake $options

@@ -41,6 +41,25 @@ Copy-Item "$PSScriptRoot/README.md" "$stage/BuildNotes.md"
 @("DREAM.3D Legacy 6.5.171 - Cu Research Edition (modified research build)",
   "Commit $(git -C $Source rev-parse HEAD)", "MSVC $env:VCToolsVersion", "Windows SDK $env:WindowsSDKVersion",
   "Release x64", "Internal test package. Review redistribution rights before sharing.") | Set-Content "$stage/BUILD.txt"
+$notices = "$stage/Licenses"
+Copy-Item "$Source/DREAM3DLicense.txt","$Root/src/SIMPL/Resources/SIMPL/SIMPLLicense.txt","$Root/src/SIMPLView/Resources/SIMPLView/SIMPLViewLicense.txt" $notices
+foreach ($lib in 'qtbase','qtsvg','hdf','eigen','qwt','haru','zlib','SIMPL','SIMPLView','CMP','DREAM3D') {
+    $base = "$Root/src/$lib"
+    foreach ($file in Get-ChildItem $base -Recurse -File | Where-Object Name -Match '(?i)^(LICENSE|LICENCE|COPYING|NOTICE|COPYRIGHT|qt_attribution)|License[.]txt$') {
+        $rel = [IO.Path]::GetRelativePath($base,$file.FullName)
+        $dest = "$notices/$lib/$rel"
+        New-CuDirectory (Split-Path $dest -Parent)
+        Copy-Item -LiteralPath $file.FullName -Destination $dest -Force
+    }
+}
+Copy-Item "$PSScriptRoot/NOTICE-Cu.md" $notices
+foreach ($plugin in $Lock.plugins) {
+    $doc = "$Source/Source/Plugins/$plugin/Documentation"
+    if (Test-Path $doc) {
+        New-CuDirectory "$stage/Resources/FilterHelp/$plugin"
+        Get-ChildItem $doc -File -Recurse -Filter '*.md' | Copy-Item -Destination "$stage/Resources/FilterHelp/$plugin"
+    }
+}
 $lines = foreach ($file in (Get-ChildItem $stage -File -Recurse | Sort-Object FullName)) {
     $rel = [IO.Path]::GetRelativePath($stage,$file.FullName).Replace('\','/')
     "$((Get-FileHash $file.FullName -Algorithm SHA256).Hash)  $rel"
