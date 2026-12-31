@@ -102,7 +102,9 @@ class SyntheticBuilding_EXPORT InsertTransformationPhases : public AbstractFilte
 
     ~InsertTransformationPhases() override;
 
-    SIMPL_FILTER_PARAMETER(int, ParentPhase)
+    SIMPL_FILTER_PARAMETER(int, PlateSeed)
+  Q_PROPERTY(int PlateSeed READ getPlateSeed WRITE setPlateSeed)
+  SIMPL_FILTER_PARAMETER(int, ParentPhase)
     Q_PROPERTY(int ParentPhase READ getParentPhase WRITE setParentPhase)
 
     SIMPL_FILTER_PARAMETER(int, TransCrystalStruct)
@@ -146,7 +148,7 @@ class SyntheticBuilding_EXPORT InsertTransformationPhases : public AbstractFilte
 
     SIMPL_FILTER_PARAMETER(DataArrayPath, CellPhasesArrayPath)
     Q_PROPERTY(DataArrayPath CellPhasesArrayPath READ getCellPhasesArrayPath WRITE setCellPhasesArrayPath)
-    
+
     SIMPL_FILTER_PARAMETER(DataArrayPath, AvgQuatsArrayPath)
     Q_PROPERTY(DataArrayPath AvgQuatsArrayPath READ getAvgQuatsArrayPath WRITE setAvgQuatsArrayPath)
 

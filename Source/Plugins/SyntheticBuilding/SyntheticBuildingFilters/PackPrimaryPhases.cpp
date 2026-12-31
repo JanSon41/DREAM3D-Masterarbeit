@@ -34,6 +34,7 @@
 * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
 
 #include "PackPrimaryPhases.h"
+#include "SIMPLib/FilterParameters/IntFilterParameter.h"
 
 #include <fstream>
 
@@ -235,7 +236,8 @@ const QString PrimaryPhaseSyntheticShapeParametersName("Synthetic Shape Paramete
 //
 // -----------------------------------------------------------------------------
 PackPrimaryPhases::PackPrimaryPhases()
-: m_OutputCellAttributeMatrixPath(SIMPL::Defaults::SyntheticVolumeDataContainerName, SIMPL::Defaults::CellAttributeMatrixName, "")
+: m_PackingSeed(-1)
+, m_OutputCellAttributeMatrixPath(SIMPL::Defaults::SyntheticVolumeDataContainerName, SIMPL::Defaults::CellAttributeMatrixName, "")
 , m_OutputCellFeatureAttributeMatrixName(SIMPL::Defaults::CellFeatureAttributeMatrixName)
 , m_OutputCellEnsembleAttributeMatrixName(SIMPL::Defaults::CellEnsembleAttributeMatrixName)
 , m_FeatureIdsArrayName(SIMPL::CellData::FeatureIds)
@@ -299,7 +301,7 @@ void PackPrimaryPhases::initialize()
 
   m_PointsToAdd.clear();
   m_PointsToRemove.clear();
-  m_Seed = QDateTime::currentMSecsSinceEpoch();
+  m_Seed = m_PackingSeed < 0 ? QDateTime::currentMSecsSinceEpoch() : m_PackingSeed;
   m_FirstPrimaryFeature = 1;
   m_SizeX = m_SizeY = m_SizeZ = m_TotalVol = 0.0f;
   m_TotalVol = 1.0f;
@@ -337,6 +339,7 @@ void PackPrimaryPhases::initialize()
 void PackPrimaryPhases::setupFilterParameters()
 {
   FilterParameterVector parameters;
+  parameters.push_back(SIMPL_NEW_INTEGER_FP("Packing Seed (-1 = clock)", PackingSeed, FilterParameter::Parameter, PackPrimaryPhases));
   parameters.push_back(SIMPL_NEW_BOOL_FP("Periodic Boundaries", PeriodicBoundaries, FilterParameter::Parameter, PackPrimaryPhases));
   QStringList linkedProps("MaskArrayPath");
   parameters.push_back(SIMPL_NEW_LINKED_BOOL_FP("Use Mask", UseMask, FilterParameter::Parameter, PackPrimaryPhases, linkedProps));
@@ -483,6 +486,7 @@ void PackPrimaryPhases::readFilterParameters(AbstractFilterParametersReader* rea
   setCellPhasesArrayName(reader->readString("CellPhasesArrayName", getCellPhasesArrayName()));
   setFeaturePhasesArrayName(reader->readString("FeaturePhasesArrayName", getFeaturePhasesArrayName()));
   setNumFeaturesArrayName(reader->readString("NumFeaturesArrayName", getNumFeaturesArrayName()));
+  setPackingSeed(reader->readValue("PackingSeed", -1));
   setPeriodicBoundaries(reader->readValue("PeriodicBoundaries", false));
   setWriteGoalAttributes(reader->readValue("WriteGoalAttributes", false));
   setUseMask(reader->readValue("UseMask", getUseMask()));
@@ -1076,7 +1080,7 @@ void PackPrimaryPhases::placeFeatures(Int32ArrayType::Pointer featureOwnersPtr)
     writeErrorFile = outFile.is_open();
   }
 
-  m_Seed = QDateTime::currentMSecsSinceEpoch();
+  m_Seed = m_PackingSeed < 0 ? QDateTime::currentMSecsSinceEpoch() : m_PackingSeed;
   SIMPL_RANDOMNG_NEW_SEEDED(m_Seed);
 
   DataContainer::Pointer m = getDataContainerArray()->getDataContainer(getOutputCellAttributeMatrixPath().getDataContainerName());
@@ -3296,6 +3300,7 @@ int32_t PackPrimaryPhases::estimateNumFeatures(size_t xpoints, size_t ypoints, s
   StatsDataArray& statsDataArray = *(m_StatsDataArray.lock().get());
 
   SIMPL_RANDOMNG_NEW()
+  if(m_PackingSeed>=0) rg.init_genrand(unsigned(m_PackingSeed));
 
   std::vector<int32_t> primaryPhasesLocal;
   std::vector<double> primaryPhaseFractionsLocal;

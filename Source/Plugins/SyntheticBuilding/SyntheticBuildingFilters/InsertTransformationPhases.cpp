@@ -39,6 +39,7 @@
  * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
 
 #include "InsertTransformationPhases.h"
+#include "SIMPLib/FilterParameters/IntFilterParameter.h"
 
 #include <QtCore/QFileInfo>
 #include <QtCore/QFile>
@@ -70,12 +71,11 @@
 
 #include "EbsdLib/EbsdConstants.h"
 
-#include "Plugins/SyntheticBuilding/SyntheticBuildingConstants.h"
 
 #define ERROR_TXT_OUT 1
 #define ERROR_TXT_OUT1 1
 
-const static float m_pi = static_cast<float>(M_PI);
+const static float m_pi = static_cast<float>(std::acos(-1.));
 
 QTextStream& operator<< (QTextStream& os, const ShapeType::Type& value) {
   os << static_cast<ShapeType::EnumType>(value);
@@ -86,7 +86,8 @@ QTextStream& operator<< (QTextStream& os, const ShapeType::Type& value) {
 //
 // -----------------------------------------------------------------------------
 InsertTransformationPhases::InsertTransformationPhases()
-: m_ParentPhase(1)
+: m_PlateSeed(-1)
+, m_ParentPhase(1)
 , m_TransCrystalStruct(Ebsd::CrystalStructure::UnknownCrystalStructure)
 , m_TransformationPhaseMisorientation(60.0f)
 , m_DefineHabitPlane(true)
@@ -129,6 +130,7 @@ InsertTransformationPhases::~InsertTransformationPhases() = default;
 void InsertTransformationPhases::setupFilterParameters()
 {
   FilterParameterVector parameters;
+  parameters.push_back(SIMPL_NEW_INTEGER_FP("Plate Seed (-1 = clock)", PlateSeed, FilterParameter::Parameter, InsertTransformationPhases));
   parameters.push_back(SIMPL_NEW_INTEGER_FP("Parent Phase", ParentPhase, FilterParameter::Parameter, InsertTransformationPhases));
   {
     ChoiceFilterParameter::Pointer option = ChoiceFilterParameter::New();
@@ -235,6 +237,7 @@ void InsertTransformationPhases::setupFilterParameters()
 void InsertTransformationPhases::readFilterParameters(AbstractFilterParametersReader* reader, int index)
 {
   reader->openFilterGroup(this, index);
+  setPlateSeed(reader->readValue("PlateSeed", -1));
   setParentPhase(reader->readValue("ParentPhase", getParentPhase()) );
   setTransCrystalStruct(reader->readValue("TransCrystalStruct", getTransCrystalStruct()) );
   setTransformationPhaseMisorientation(reader->readValue("TransformationPhaseMisorientation", getTransformationPhaseMisorientation()) );
@@ -574,6 +577,7 @@ void InsertTransformationPhases::insertTransformationPhases()
 {
   DataContainer::Pointer m = getDataContainerArray()->getDataContainer(getFeatureIdsArrayPath().getDataContainerName());
   SIMPL_RANDOMNG_NEW()
+  if(m_PlateSeed>=0) rg.init_genrand(unsigned(m_PlateSeed));
 
   size_t totalFeatures = m_FeaturePhasesPtr.lock()->getNumberOfTuples();
   //int64_t totalPoints = static_cast<size_t>(m_FeatureIdsPtr.lock()->getNumberOfTuples());
@@ -590,6 +594,7 @@ void InsertTransformationPhases::insertTransformationPhases()
 
   float sampleHabitPlane[3] = {0.0f};
   float crystalHabitPlane[3];
+  QuatF q1{}, q2{};
   float g[3][3], gT[3][3], rotMat[3][3], newMat[3][3];
   float plateThickness = 0.0f;
   size_t numFeatures = totalFeatures;

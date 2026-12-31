@@ -31,6 +31,7 @@
  * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
 
 #include "StatsGeneratorFilter.h"
+#include "SIMPLib/FilterParameters/IntFilterParameter.h"
 
 #include <QtCore/QJsonDocument>
 
@@ -63,7 +64,8 @@
 //
 // -----------------------------------------------------------------------------
 StatsGeneratorFilter::StatsGeneratorFilter()
-: m_StatsGeneratorDataContainerName(SIMPL::Defaults::StatsGenerator)
+: m_MDFSeed(-1)
+, m_StatsGeneratorDataContainerName(SIMPL::Defaults::StatsGenerator)
 , m_CellEnsembleAttributeMatrixName(SIMPL::Defaults::CellEnsembleAttributeMatrixName)
 , m_StatsDataArrayName(SIMPL::EnsembleData::Statistics)
 , m_CrystalStructuresArrayName(SIMPL::EnsembleData::CrystalStructures)
@@ -83,6 +85,7 @@ StatsGeneratorFilter::~StatsGeneratorFilter() = default;
 void StatsGeneratorFilter::setupFilterParameters()
 {
   FilterParameterVector parameters;
+  parameters.push_back(SIMPL_NEW_INTEGER_FP("MDF Seed (-1 = clock)", MDFSeed, FilterParameter::Parameter, StatsGeneratorFilter));
   parameters.push_back(StatsGeneratorFilterParameter::New("StatsGenerator", "StatsGenerator", "", FilterParameter::Parameter));
 
   parameters.push_back(SeparatorFilterParameter::New("Created Data Container", FilterParameter::CreatedArray));
@@ -136,6 +139,7 @@ void StatsGeneratorFilter::readFilterParameters(AbstractFilterParametersReader* 
 
   setStatsGeneratorDataContainerName(reader->readString("StatsGeneratorDataContainerName", getStatsGeneratorDataContainerName()));
   setCellEnsembleAttributeMatrixName(reader->readString("CellEnsembleAttributeMatrixName", getCellEnsembleAttributeMatrixName()));
+  setMDFSeed(reader->readValue("MDFSeed", -1));
   setStatsDataArrayName(reader->readString("StatsDataArrayName", getStatsDataArrayName()));
   setCrystalStructuresArrayName(reader->readString("CrystalStructuresArrayName", getCrystalStructuresArrayName()));
   setPhaseTypesArrayName(reader->readString("PhaseTypesArrayName", getPhaseTypesArrayName()));
@@ -414,7 +418,7 @@ void StatsGeneratorFilter::execute()
       std::vector<float> odf = StatsGeneratorUtilities::GenerateODFData(crystalStruct, e1s, e2s, e3s, weights, sigmas);
 
       // Compute the binned MDF and set it into the StatsDataArray
-      StatsGeneratorUtilities::GenerateMisorientationBinData(statsData.get(), phaseType, crystalStruct, odf, mdf_angles, mdf_axes, mdf_weights);
+      StatsGeneratorUtilities::GenerateMisorientationBinData(statsData.get(), phaseType, crystalStruct, odf, mdf_angles, mdf_axes, mdf_weights, true, m_MDFSeed);
 
       // AxisODF Data ********************************************************************
       std::vector<float> axis_e1s;
@@ -453,6 +457,7 @@ AbstractFilter::Pointer StatsGeneratorFilter::newFilterInstance(bool copyFilterP
   {
     filter->setStatsGeneratorDataContainerName(getStatsGeneratorDataContainerName());
     filter->setCellEnsembleAttributeMatrixName(getCellEnsembleAttributeMatrixName());
+    filter->setMDFSeed(getMDFSeed());
     filter->setStatsDataArrayName(getStatsDataArrayName());
     filter->setCrystalStructuresArrayName(getCrystalStructuresArrayName());
     filter->setPhaseTypesArrayName(getPhaseTypesArrayName());

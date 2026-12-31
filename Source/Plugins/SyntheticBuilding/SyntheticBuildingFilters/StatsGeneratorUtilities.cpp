@@ -300,7 +300,7 @@ std::vector<float> StatsGeneratorUtilities::GenerateODFData(unsigned int crystal
 //
 // -----------------------------------------------------------------------------
 void StatsGeneratorUtilities::GenerateMisorientationBinData(StatsData* statsData, PhaseType::Type phaseType, unsigned int crystalStructure, std::vector<float>& odf, std::vector<float>& angles,
-                                                            std::vector<float>& axes, std::vector<float>& weights, bool computeMDF)
+                                                            std::vector<float>& axes, std::vector<float>& weights, bool computeMDF, int seed)
 {
   using ContainerType = std::vector<float>;
 
@@ -314,37 +314,37 @@ void StatsGeneratorUtilities::GenerateMisorientationBinData(StatsData* statsData
     switch(crystalStructure)
     {
     case Ebsd::CrystalStructure::Triclinic: // 4; Triclinic -1
-      Texture::CalculateMDFData<float, TriclinicOps, ContainerType>(angles, axes, weights, odf, mdf, angles.size());
+      Texture::CalculateMDFData<float, TriclinicOps, ContainerType>(angles, axes, weights, odf, mdf, angles.size(), seed);
       break;
     case Ebsd::CrystalStructure::Monoclinic: // 5; Monoclinic 2/m
-      Texture::CalculateMDFData<float, MonoclinicOps, ContainerType>(angles, axes, weights, odf, mdf, angles.size());
+      Texture::CalculateMDFData<float, MonoclinicOps, ContainerType>(angles, axes, weights, odf, mdf, angles.size(), seed);
       break;
     case Ebsd::CrystalStructure::OrthoRhombic: // 6; Orthorhombic mmm
-      Texture::CalculateMDFData<float, OrthoRhombicOps, ContainerType>(angles, axes, weights, odf, mdf, angles.size());
+      Texture::CalculateMDFData<float, OrthoRhombicOps, ContainerType>(angles, axes, weights, odf, mdf, angles.size(), seed);
       break;
     case Ebsd::CrystalStructure::Tetragonal_Low: // 7; Tetragonal-Low 4/m
-      Texture::CalculateMDFData<float, TetragonalLowOps, ContainerType>(angles, axes, weights, odf, mdf, angles.size());
+      Texture::CalculateMDFData<float, TetragonalLowOps, ContainerType>(angles, axes, weights, odf, mdf, angles.size(), seed);
       break;
     case Ebsd::CrystalStructure::Tetragonal_High: // 8; Tetragonal-High 4/mmm
-      Texture::CalculateMDFData<float, TetragonalOps, ContainerType>(angles, axes, weights, odf, mdf, angles.size());
+      Texture::CalculateMDFData<float, TetragonalOps, ContainerType>(angles, axes, weights, odf, mdf, angles.size(), seed);
       break;
     case Ebsd::CrystalStructure::Trigonal_Low: // 9; Trigonal-Low -3
-      Texture::CalculateMDFData<float, TrigonalLowOps, ContainerType>(angles, axes, weights, odf, mdf, angles.size());
+      Texture::CalculateMDFData<float, TrigonalLowOps, ContainerType>(angles, axes, weights, odf, mdf, angles.size(), seed);
       break;
     case Ebsd::CrystalStructure::Trigonal_High: // 10; Trigonal-High -3m
-      Texture::CalculateMDFData<float, TrigonalOps, ContainerType>(angles, axes, weights, odf, mdf, angles.size());
+      Texture::CalculateMDFData<float, TrigonalOps, ContainerType>(angles, axes, weights, odf, mdf, angles.size(), seed);
       break;
     case Ebsd::CrystalStructure::Hexagonal_Low: // 2; Hexagonal-Low 6/m
-      Texture::CalculateMDFData<float, HexagonalLowOps, ContainerType>(angles, axes, weights, odf, mdf, angles.size());
+      Texture::CalculateMDFData<float, HexagonalLowOps, ContainerType>(angles, axes, weights, odf, mdf, angles.size(), seed);
       break;
     case Ebsd::CrystalStructure::Hexagonal_High: // 0; Hexagonal-High 6/mmm
-      Texture::CalculateMDFData<float, HexagonalOps, ContainerType>(angles, axes, weights, odf, mdf, angles.size());
+      Texture::CalculateMDFData<float, HexagonalOps, ContainerType>(angles, axes, weights, odf, mdf, angles.size(), seed);
       break;
     case Ebsd::CrystalStructure::Cubic_Low: // 3; Cubic Cubic-Low m3 (Tetrahedral)
-      Texture::CalculateMDFData<float, CubicLowOps, ContainerType>(angles, axes, weights, odf, mdf, angles.size());
+      Texture::CalculateMDFData<float, CubicLowOps, ContainerType>(angles, axes, weights, odf, mdf, angles.size(), seed);
       break;
     case Ebsd::CrystalStructure::Cubic_High: // 1; Cubic Cubic-High m3m
-      Texture::CalculateMDFData<float, CubicOps, ContainerType>(angles, axes, weights, odf, mdf, angles.size());
+      Texture::CalculateMDFData<float, CubicOps, ContainerType>(angles, axes, weights, odf, mdf, angles.size(), seed);
       break;
     default:
       break;

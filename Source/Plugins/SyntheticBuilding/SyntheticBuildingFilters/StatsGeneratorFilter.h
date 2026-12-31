@@ -69,6 +69,8 @@ public:
 
   ~StatsGeneratorFilter() override;
 
+  SIMPL_FILTER_PARAMETER(int, MDFSeed)
+  Q_PROPERTY(int MDFSeed READ getMDFSeed WRITE setMDFSeed)
   SIMPL_FILTER_PARAMETER(QString, StatsGeneratorDataContainerName)
   Q_PROPERTY(QString StatsGeneratorDataContainerName READ getStatsGeneratorDataContainerName WRITE setStatsGeneratorDataContainerName)
 

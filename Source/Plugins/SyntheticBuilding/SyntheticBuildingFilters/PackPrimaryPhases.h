@@ -100,6 +100,8 @@ public:
     AppendToExisting = 2
   };
 
+  SIMPL_FILTER_PARAMETER(int, PackingSeed)
+  Q_PROPERTY(int PackingSeed READ getPackingSeed WRITE setPackingSeed)
   SIMPL_FILTER_PARAMETER(DataArrayPath, OutputCellAttributeMatrixPath)
   Q_PROPERTY(DataArrayPath OutputCellAttributeMatrixPath READ getOutputCellAttributeMatrixPath WRITE setOutputCellAttributeMatrixPath)
 

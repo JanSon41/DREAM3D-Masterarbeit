@@ -498,14 +498,14 @@ public:
    * determined by calling the getODFSize and getMDFSize functions of the parameterized LaueOps class.
    */
   template <typename T, class LaueOps, typename Container>
-  static void CalculateMDFData(Container& angles, Container& axes, Container& weights, Container& odf, Container& mdf, size_t numEntries)
+  static void CalculateMDFData(Container& angles, Container& axes, Container& weights, Container& odf, Container& mdf, size_t numEntries, int seed = -1)
   {
     LaueOps orientationOps;
     const int odfsize = orientationOps.getODFSize();
     const int mdfsize = orientationOps.getMDFSize();
     mdf.resize(static_cast<size_t>(mdfsize));
 
-    uint64_t m_Seed = QDateTime::currentMSecsSinceEpoch();
+    uint64_t m_Seed = seed < 0 ? QDateTime::currentMSecsSinceEpoch() : seed;
     SIMPL_RANDOMNG_NEW_SEEDED(m_Seed);
 
     int mbin;

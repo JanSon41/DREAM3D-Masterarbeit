@@ -66,7 +66,7 @@ public:
                                             std::vector<float>& sigmas, bool computeODF = true);
 
   static void GenerateMisorientationBinData(StatsData* statsData, PhaseType::Type phaseType, unsigned int crystalStruct, std::vector<float>& odf, std::vector<float>& angles, std::vector<float>& axes,
-                                            std::vector<float>& weights, bool computeMDF = true);
+                                            std::vector<float>& weights, bool computeMDF = true, int seed = -1);
 
 protected:
   StatsGeneratorUtilities();
