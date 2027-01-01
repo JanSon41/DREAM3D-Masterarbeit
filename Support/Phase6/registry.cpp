@@ -28,7 +28,7 @@ int main(int argc,char** argv)
       QJsonObject obj;
       f->writeFilterParameters(obj);
       if(obj.value("OrientationMode").toInt(-1)!=0 || obj.value("MaxIterations").toInt()!=100000)return 4;
-      for(int mode=0;mode<3;++mode)
+      for(int mode=0;mode<4;++mode)
       {
         QJsonObject settings{{"OrientationMode",mode},{"AngleFile","angles.txt"},{"MaxIterations",137},{"InitialOrientationSeed",923},{"OptimizationSeed",51},
           {"IncludeSurfaceFeatures",0},{"EnableOrientationOptimization",0},{"UseFixedRandomSeeds",1},{"ODFWeight",.375}};

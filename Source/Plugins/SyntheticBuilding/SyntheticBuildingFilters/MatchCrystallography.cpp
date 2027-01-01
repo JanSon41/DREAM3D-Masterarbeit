@@ -35,6 +35,7 @@
 
 #include "MatchCrystallography.h"
 #include "ResearchSampling.hpp"
+#include "FundamentalZone.hpp"
 #include "SIMPLib/FilterParameters/ChoiceFilterParameter.h"
 #include "SIMPLib/FilterParameters/InputFileFilterParameter.h"
 #include "SIMPLib/FilterParameters/BooleanFilterParameter.h"
@@ -137,7 +138,7 @@ void MatchCrystallography::setupFilterParameters()
   auto mode = ChoiceFilterParameter::New();
   mode->setHumanLabel("Orientation Mode");
   mode->setPropertyName("OrientationMode");
-  mode->setChoices(QVector<QString>{"StatsGenerator ODF (legacy sampling)", "Isotropic Haar (disable optimization)", "Empirical angles (disable optimization)"});
+  mode->setChoices(QVector<QString>{"StatsGenerator ODF (legacy sampling)", "Isotropic Haar (disable optimization)", "Empirical angles (disable optimization)", "Corrected ODF (Fundamental Zone)"});
   mode->setCategory(FilterParameter::Parameter);
   mode->setSetterCallback(SIMPL_BIND_SETTER(MatchCrystallography, this, OrientationMode));
   mode->setGetterCallback(SIMPL_BIND_GETTER(MatchCrystallography, this, OrientationMode));
@@ -323,8 +324,8 @@ void MatchCrystallography::dataCheck()
     notifyWarningMessage(getHumanLabel(), "Legacy pipeline migrated to corrected Cubic High, interior only. Review settings before saving.", 55010);
   }
   QString problem;
-  if(m_OrientationMode<0 || m_OrientationMode>2) problem = "Invalid orientation mode";
-  else if(m_OrientationMode && m_EnableOrientationOptimization) problem = "Disable optimization for Haar or empirical sampling";
+  if(m_OrientationMode<0 || m_OrientationMode>3) problem = "Invalid orientation mode";
+  else if(m_OrientationMode && m_EnableOrientationOptimization) problem = "Disable optimization for Haar, empirical or corrected FZ sampling. FZ requires a flat Cubic High ODF.";
   if(m_OrientationMode==2 && !QFileInfo(m_AngleFile).isReadable()) problem = "Select a readable ODF angle file";
   if(!m_InvalidParameter.isEmpty()) problem = "Invalid pipeline parameter: " + m_InvalidParameter;
   if(!(m_ODFWeight >= 0 && m_ODFWeight <= 1)) problem = "ODF Weight must be in [0,1]";
@@ -767,7 +768,12 @@ void MatchCrystallography::matchPopulations()
   {
     initializeArrays(phase);
     if(getErrorCondition()<0) return;
-    const Distribution odf = distribution(m_ActualOdf);
+    const Distribution stored = distribution(m_ActualOdf);
+    if(m_OrientationMode==3 && !std::all_of(stored.target.begin(),stored.target.end(),
+        [&](double v){return v==stored.target.front();}))
+      throw std::invalid_argument("Corrected ODF requires a constant Cubic High ODF in every population. Use mode 0 for textures or 2 for empirical angles.");
+    const Distribution& odf = m_OrientationMode==3 ? FZ::flat() : stored;
+    FZ::Counter counter;
     const Distribution mdf = distribution(m_ActualMdf);
     auto& boundaries = contacts[phase];
     const auto& indices = ids[phase];
@@ -778,7 +784,7 @@ void MatchCrystallography::matchPopulations()
     {
       grains[i] = global[indices[i]];
       if(!checking && grains[i].volume>0)
-        grains[i].e = m_OrientationMode==1 ? haar(init) : m_OrientationMode==2 ? empirical.draw(init) : sample(*ops, odf, init);
+        grains[i].e = m_OrientationMode==3 ? FZ::draw(init,counter) : m_OrientationMode==1 ? haar(init) : m_OrientationMode==2 ? empirical.draw(init) : sample(*ops, odf, init);
     }
     const bool requireArea = m_EnableOrientationOptimization && m_MaxIterations>=10 && m_ODFWeight<1;
     State state(std::move(grains), boundaries, policy, requireArea);
@@ -853,6 +859,24 @@ void MatchCrystallography::matchPopulations()
       report["seconds"] = timer.nsecsElapsed() * 1.e-9;
       report["phase"] = int(phase);
       report["mode"] = m_OrientationMode;
+      if(m_OrientationMode==3)
+      {
+        int valid=0,partial=0;
+        for(int i=0;i<bins;++i)
+        {
+          double v=FZ::fraction(i);
+          valid+=v>0;
+          partial+=v>0 && v<1;
+        }
+        report["method"]="Cubic FZ volume 1024 + conditional redraw + uniform cubic lift";
+        report["validBins"]=valid;
+        report["partialBins"]=partial;
+        report["emptyBins"]=bins-valid;
+        report["rejectedDraws"]=double(counter.rejected);
+        report["acceptedDraws"]=double(counter.accepted);
+        report["acceptanceRate"]=double(counter.accepted)/double(counter.accepted+counter.rejected);
+        report["MDFSource"]="Input histogram, diagnostic only";
+      }
       report["streamOffset"] = QString::number(qulonglong(offset));
       reports.insert(QString::number(int(phase)), report);
     }

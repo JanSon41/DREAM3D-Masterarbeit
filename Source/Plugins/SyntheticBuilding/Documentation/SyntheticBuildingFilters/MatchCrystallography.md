@@ -67,3 +67,11 @@ Please see the description file distributed with this **Plugin**
 If you need more help with a **Filter**, please consider asking your question on the [DREAM.3D Users Google group!](https://groups.google.com/forum/?hl=en#!forum/dream3d-users)
 
 
+
+## Phase 7 sampling
+Mode 0 retains StatsGenerator bin masses and optional optimization.
+Mode 1 samples Haar rotations directly. Mode 2 resamples weighted empirical angles without smoothing.
+Mode 3 (Corrected ODF) interprets a strictly constant table in each Cubic High population as a request for isotropy.
+It uses intersection volumes and conditional redraw in the same bin. The input statistics remain unchanged.
+Turn optimization off for modes 1 through 3. Mode 3 compares against corrected ODF masses in the report.
+The input MDF is diagnostic and may reflect legacy sampling. Use fixed seeds for comparisons.
