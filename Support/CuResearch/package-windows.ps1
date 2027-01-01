@@ -38,7 +38,7 @@ foreach ($name in 'qtbase','qtsvg','hdf','haru','zlib','qwt','eigen','SIMPL','SI
 Copy-Item "$Root/src/zlib/zlib.h" "$stage/Licenses/zlib"
 Copy-Item "$PSScriptRoot/dependencies.json" $stage
 Copy-Item "$PSScriptRoot/README.md" "$stage/BuildNotes.md"
-@("DREAM.3D Legacy 6.5.171 - Research Edition (modified research build)",
+@("DREAM.3D Legacy 6.5.171 - Research Edition Phase 7 (modified research build)",
   "Commit $(git -C $Source rev-parse HEAD)", "MSVC $env:VCToolsVersion", "Windows SDK $env:WindowsSDKVersion",
   "Release x64", "Internal test package. Review redistribution rights before sharing.") | Set-Content "$stage/BUILD.txt"
 $notices = "$stage/Licenses"

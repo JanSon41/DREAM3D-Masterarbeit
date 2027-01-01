@@ -19,5 +19,6 @@ foreach ($case in 'negative','test','ebsd','segment') {
     $subdir = if ($case -eq 'segment') { 'ebsd' } else { $case }
     Invoke-Checked "$Root/py/Scripts/python.exe" @("$Source/Support/Phase6/$case.py",$runner,"$Root/tests/$subdir")
 }
+Invoke-Checked "$Root/py/Scripts/python.exe" @("$Source/Support/Phase7/check_fz.py",$runner,"$Root/tests/fz")
 $env:Path = $buildPath
 Invoke-Checked "$Bin/Phase6_loader.exe" @("$Root/tests/ebsd/deg_Phase_1.txt","$Root/tests/ebsd/rad_Phase_1.txt")
